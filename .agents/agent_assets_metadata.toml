@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "ScWKBe1YpypVQrwkh9-o-"
+uri = "file://FEATURES.md"
+type = "text"
+title = "Zebvix Exchange — Complete Feature Documentation"

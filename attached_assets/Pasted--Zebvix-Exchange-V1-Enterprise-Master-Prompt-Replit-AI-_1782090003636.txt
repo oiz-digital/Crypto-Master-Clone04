@@ -1,0 +1,917 @@
+# Zebvix Exchange V1 - Enterprise Master Prompt (Replit AI)
+
+## Objective
+
+Build **Zebvix Exchange**, a world-class enterprise cryptocurrency exchange platform with a premium user experience, enterprise backend, high-performance architecture, modular design, and production-ready codebase.
+
+The project must be designed for long-term scalability, maintainability, and security.
+
+The result should be comparable in architecture quality to leading global exchanges while keeping a unique Zebvix identity.
+
+This is a **real production project**, not a demo.
+
+---
+
+# Project Structure
+
+Create independent applications.
+
+```
+zebvix-user      (Port 3000)
+zebvix-admin     (Port 3001)
+zebvix-api       (Port 8000)
+```
+
+All communicate through REST API v1 and WebSocket.
+
+---
+
+# Technology Stack
+
+## Frontend
+
+* Next.js 15
+* React 19
+* TypeScript
+* TailwindCSS v4
+* Shadcn UI
+* Framer Motion
+* React Query
+* Zustand
+* React Hook Form
+* Zod
+* TradingView Lightweight Charts
+
+---
+
+## Backend
+
+* Java 21
+* Spring Boot 3
+* Spring Security
+* Spring WebSocket
+* Spring Validation
+* Spring Data JPA
+* Flyway
+* Maven
+
+---
+
+## Database
+
+PostgreSQL
+
+---
+
+## Cache
+
+Redis
+
+---
+
+## Queue
+
+BullMQ (Redis)
+
+Architecture should be Kafka Ready but Kafka should NOT be implemented in V1.
+
+---
+
+## Authentication
+
+JWT
+
+Refresh Token
+
+HttpOnly Cookie
+
+Argon2
+
+Email OTP
+
+Mobile OTP
+
+Google Auth Placeholder
+
+Passkey Placeholder
+
+---
+
+# Architecture
+
+Enterprise Modular Monolith
+
+Do NOT create microservices.
+
+Use modules.
+
+```
+API
+
+├── Authentication
+├── User
+├── Profile
+├── Market
+├── Order
+├── Wallet
+├── Notification
+├── Settings
+├── Admin
+├── CMS
+├── Security
+├── Monitoring
+├── Analytics
+└── Common
+```
+
+Each module must have
+
+Controller
+
+Service
+
+Repository
+
+DTO
+
+Entity
+
+Mapper
+
+Validator
+
+Configuration
+
+Exception
+
+---
+
+# Database
+
+PostgreSQL
+
+Tables
+
+Users
+
+Roles
+
+Permissions
+
+Role Permissions
+
+Sessions
+
+Refresh Tokens
+
+Email OTP
+
+Mobile OTP
+
+Profile
+
+Notifications
+
+Announcements
+
+Banners
+
+Exchange Settings
+
+SMTP Settings
+
+SMS Settings
+
+Brand Settings
+
+Security Settings
+
+API Settings
+
+Feature Flags
+
+System Settings
+
+Countries
+
+Languages
+
+Currencies
+
+Audit Logs
+
+Login History
+
+Device Sessions
+
+Markets
+
+Coins
+
+Orders
+
+Trades
+
+Wallets
+
+Ledger
+
+Transaction History
+
+Referral
+
+Support Tickets
+
+CMS Pages
+
+Media
+
+Future Placeholder Tables
+
+Everything with UUID
+
+Indexes
+
+Foreign Keys
+
+Soft Delete
+
+created_at
+
+updated_at
+
+---
+
+# User Panel
+
+Landing Page
+
+Markets
+
+Spot
+
+Portfolio
+
+Wallet
+
+Profile
+
+Security
+
+Referral
+
+Notifications
+
+History
+
+Support
+
+Downloads
+
+Help Center
+
+Settings
+
+Theme
+
+Language
+
+Responsive
+
+---
+
+# Landing Page
+
+Hero
+
+Live Prices
+
+Trending Coins
+
+Top Gainers
+
+Top Losers
+
+Statistics
+
+Features
+
+Why Zebvix
+
+Security
+
+Roadmap
+
+Partners
+
+Download App
+
+FAQ
+
+Footer
+
+Professional Animation
+
+---
+
+# Trading Screen
+
+TradingView Chart
+
+Order Book
+
+Depth Chart
+
+Recent Trades
+
+Order Form
+
+Open Orders
+
+Order History
+
+Trade History
+
+Portfolio
+
+Responsive Layout
+
+Professional UI
+
+---
+
+# Wallet
+
+Spot Wallet
+
+Funding Wallet
+
+Transfer
+
+History
+
+Deposit Placeholder
+
+Withdraw Placeholder
+
+---
+
+# Profile
+
+Avatar
+
+Personal Info
+
+Security
+
+Sessions
+
+Devices
+
+API Management Placeholder
+
+KYC Placeholder
+
+Referral
+
+Theme
+
+Language
+
+Notifications
+
+---
+
+# Admin Panel
+
+Dashboard
+
+Users
+
+Roles
+
+Permissions
+
+Markets
+
+Orders
+
+Trades
+
+Wallets
+
+Notifications
+
+Announcements
+
+CMS
+
+Media Library
+
+Brand Settings
+
+SMTP Settings
+
+SMS Settings
+
+Security Center
+
+API Settings
+
+Feature Flags
+
+Analytics
+
+Finance
+
+Logs
+
+Audit Logs
+
+System Health
+
+Monitoring
+
+Developer Settings
+
+Backup
+
+Restore
+
+Maintenance
+
+---
+
+# Exchange Settings
+
+Everything editable from Admin.
+
+Exchange Name
+
+Logo
+
+Dark Logo
+
+Light Logo
+
+Theme
+
+Support Email
+
+Support Phone
+
+Registration
+
+Login
+
+Trading
+
+Wallet
+
+Referral
+
+KYC
+
+Maintenance
+
+SEO
+
+Banner
+
+Popup
+
+Footer
+
+Legal
+
+Privacy
+
+Risk Disclosure
+
+Social Links
+
+---
+
+# Email
+
+Hostinger SMTP
+
+Test Email
+
+Queue
+
+Retry
+
+Templates
+
+Registration OTP
+
+Login OTP
+
+Forgot Password
+
+Security Alert
+
+Welcome
+
+Deposit
+
+Withdraw
+
+---
+
+# SMS
+
+Provider
+
+API URL
+
+API Key
+
+Sender ID
+
+OTP Length
+
+Expiry
+
+Retry
+
+Test SMS
+
+Future Multi Provider Support
+
+---
+
+# Security
+
+JWT
+
+Refresh Token
+
+Argon2
+
+Rate Limiting
+
+Session Timeout
+
+Login Attempts
+
+IP Whitelist
+
+IP Blacklist
+
+Country Restriction
+
+Email Verification
+
+Mobile Verification
+
+Google Auth Placeholder
+
+Passkey Placeholder
+
+Security Logs
+
+Audit Logs
+
+---
+
+# Notifications
+
+Email
+
+SMS
+
+Push Placeholder
+
+Browser
+
+In-App
+
+Admin Configurable
+
+---
+
+# CMS
+
+Homepage
+
+FAQ
+
+Blog
+
+Career
+
+Privacy
+
+Terms
+
+Risk Disclosure
+
+Help Center
+
+Announcement
+
+Banner
+
+Popup
+
+---
+
+# Monitoring
+
+CPU
+
+RAM
+
+Disk
+
+Redis
+
+Database
+
+API
+
+WebSocket
+
+Queue
+
+Orders Per Second
+
+Trades Per Second
+
+Latency
+
+Health
+
+Logs
+
+---
+
+# Matching Engine (Architecture Only)
+
+Design enterprise architecture.
+
+Price-Time Priority
+
+FIFO
+
+Limit Order
+
+Market Order
+
+Partial Fill
+
+Full Fill
+
+Cancel
+
+Modify
+
+Reduce Only Placeholder
+
+IOC Placeholder
+
+FOK Placeholder
+
+Post Only Placeholder
+
+Maintain in-memory order book.
+
+Separate
+
+Bids
+
+Asks
+
+Depth
+
+Spread
+
+Sequence Number
+
+Checksum
+
+Snapshot
+
+Incremental Update
+
+Heartbeat
+
+Heartbeat only for synchronization.
+
+Never create fake orders.
+
+Never create fake liquidity.
+
+Never create fake trades.
+
+Architecture must support future clustering.
+
+---
+
+# WebSocket
+
+Ticker
+
+Order Book
+
+Trades
+
+Portfolio
+
+Orders
+
+Notifications
+
+Heartbeat
+
+Reconnect
+
+Snapshot
+
+Incremental Update
+
+Compression
+
+Authentication
+
+---
+
+# REST API
+
+/api/v1/auth
+
+/api/v1/user
+
+/api/v1/profile
+
+/api/v1/market
+
+/api/v1/order
+
+/api/v1/trade
+
+/api/v1/wallet
+
+/api/v1/notification
+
+/api/v1/settings
+
+/api/v1/admin
+
+Swagger
+
+OpenAPI
+
+Versioning
+
+---
+
+# Binance Integration (V1)
+
+Market Prices
+
+Ticker
+
+24H Stats
+
+Candles
+
+Order Book (Read Only)
+
+TradingView Charts
+
+Architecture should allow replacing Binance market data with Zebvix market engine later.
+
+---
+
+# Future Ready Modules (Placeholder Only)
+
+P2P
+
+Margin
+
+Futures
+
+Earn
+
+Copy Trading
+
+AI Trading
+
+Launchpad
+
+Merchant
+
+Affiliate
+
+Payment Gateway
+
+OTC
+
+Academy
+
+Tournament
+
+Gift Card
+
+---
+
+# UI
+
+Dark Theme
+
+Light Theme
+
+Glassmorphism
+
+Apple-level Spacing
+
+Professional Cards
+
+Premium Dashboard
+
+Skeleton Loading
+
+Responsive
+
+Desktop
+
+Tablet
+
+Mobile
+
+Accessibility
+
+60 FPS Animations
+
+---
+
+# Performance
+
+Low Latency
+
+Optimized SQL
+
+Redis Cache
+
+Lazy Loading
+
+Image Optimization
+
+Code Splitting
+
+Connection Pooling
+
+Horizontal Scaling Ready
+
+Stateless APIs
+
+Docker Ready
+
+CI/CD Ready
+
+---
+
+# Code Quality
+
+SOLID
+
+Clean Architecture
+
+Repository Pattern
+
+Service Layer
+
+DTO
+
+Mapper
+
+Validation
+
+Global Exception Handler
+
+Logger
+
+Strict TypeScript
+
+Java Best Practices
+
+Reusable Components
+
+Production Ready
+
+Documentation
+
+---
+
+# Important
+
+Generate a **real enterprise-grade production codebase**, not a demo.
+
+Every module must be modular, scalable, secure, reusable, and future-proof.
+
+The project should be capable of supporting high concurrency, enterprise security, and future expansion without requiring major architectural changes.
+
+Focus on writing clean, maintainable, production-quality code and professional UI suitable for a global cryptocurrency exchange.

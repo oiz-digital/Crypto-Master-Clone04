@@ -22,9 +22,16 @@ import type {
 import type {
   AdminDashboard,
   AdminGetLogsParams,
+  AdminGetOrders200,
+  AdminGetOrdersParams,
+  AdminGetTrades200,
+  AdminGetTradesParams,
   AdminGetUsersParams,
+  AdminGetWalletsParams,
+  AdminUpdateFeatureFlagBody,
   AdminUserUpdate,
   AdminUsersResponse,
+  AdminWalletAdjustment,
   Announcement,
   AnnouncementInput,
   AnnouncementUpdate,
@@ -32,28 +39,50 @@ import type {
   ApiSettingsUpdate,
   AuditLog,
   AuthResponse,
+  BadRequestResponse,
   BrandingSettings,
   BrandingSettingsUpdate,
   ChangePasswordInput,
+  Coin,
+  DeviceSession,
   EmailSettings,
   EmailSettingsUpdate,
   ErrorResponse,
+  FeatureFlag,
   ForgotPasswordInput,
   GeneralSettings,
   GeneralSettingsUpdate,
+  GetCoinsParams,
+  GetLoginHistoryParams,
   GetMarketTickersParams,
   GetNotificationsParams,
+  GetOrderBookParams,
+  GetOrdersParams,
+  GetRecentTradesParams,
   GetTopGainersParams,
   GetTopLosersParams,
+  GetTradingPairsParams,
+  GetUsdtInrRate200,
+  GetWalletTransactionsParams,
   HealthStatus,
+  LoginHistory,
   LoginInput,
   MarketOverview,
   MarketTicker,
+  NotFoundResponse,
   Notification,
+  NotificationDispatch,
+  Order,
+  OrderBook,
   OtpVerifyInput,
+  PlaceOrderInput,
   ProfileUpdate,
+  QueueDetail,
+  QueueStats,
+  ReferralData,
   RefreshTokenInput,
   RegisterInput,
+  ReplyToTicketBody,
   ResendOtpInput,
   ResetPasswordInput,
   SecuritySettings,
@@ -61,11 +90,19 @@ import type {
   SmsSettings,
   SmsSettingsUpdate,
   SuccessResponse,
+  SupportTicket,
+  SupportTicketInput,
   SystemHealth,
   TestEmailInput,
   TestSmsInput,
   TokenPair,
-  User
+  Trade,
+  TradingPair,
+  UnauthorizedResponse,
+  User,
+  WalletBalance,
+  WalletOverview,
+  WalletTransaction
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -3658,4 +3695,2842 @@ export function useGetAnnouncements<TData = Awaited<ReturnType<typeof getAnnounc
 
 
 
+
+export const getGetWalletsUrl = () => {
+
+
+
+
+  return `/api/v1/wallets`
+}
+
+/**
+ * @summary Get all user wallets grouped by type
+ */
+export const getWallets = async ( options?: RequestInit): Promise<WalletBalance[]> => {
+
+  return customFetch<WalletBalance[]>(getGetWalletsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWalletsQueryKey = () => {
+    return [
+    `/api/v1/wallets`
+    ] as const;
+    }
+
+
+export const getGetWalletsQueryOptions = <TData = Awaited<ReturnType<typeof getWallets>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWallets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWalletsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWallets>>> = ({ signal }) => getWallets({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWallets>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWalletsQueryResult = NonNullable<Awaited<ReturnType<typeof getWallets>>>
+export type GetWalletsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary Get all user wallets grouped by type
+ */
+
+export function useGetWallets<TData = Awaited<ReturnType<typeof getWallets>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWallets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWalletsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetWalletOverviewUrl = () => {
+
+
+
+
+  return `/api/v1/wallets/overview`
+}
+
+/**
+ * @summary Portfolio overview summary
+ */
+export const getWalletOverview = async ( options?: RequestInit): Promise<WalletOverview> => {
+
+  return customFetch<WalletOverview>(getGetWalletOverviewUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWalletOverviewQueryKey = () => {
+    return [
+    `/api/v1/wallets/overview`
+    ] as const;
+    }
+
+
+export const getGetWalletOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getWalletOverview>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWalletOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWalletOverviewQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWalletOverview>>> = ({ signal }) => getWalletOverview({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWalletOverview>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWalletOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getWalletOverview>>>
+export type GetWalletOverviewQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary Portfolio overview summary
+ */
+
+export function useGetWalletOverview<TData = Awaited<ReturnType<typeof getWalletOverview>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWalletOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWalletOverviewQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetWalletTransactionsUrl = (params?: GetWalletTransactionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/wallets/transactions?${stringifiedParams}` : `/api/v1/wallets/transactions`
+}
+
+/**
+ * @summary Wallet transaction history
+ */
+export const getWalletTransactions = async (params?: GetWalletTransactionsParams, options?: RequestInit): Promise<WalletTransaction[]> => {
+
+  return customFetch<WalletTransaction[]>(getGetWalletTransactionsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWalletTransactionsQueryKey = (params?: GetWalletTransactionsParams,) => {
+    return [
+    `/api/v1/wallets/transactions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetWalletTransactionsQueryOptions = <TData = Awaited<ReturnType<typeof getWalletTransactions>>, TError = ErrorType<UnauthorizedResponse>>(params?: GetWalletTransactionsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWalletTransactions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWalletTransactionsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWalletTransactions>>> = ({ signal }) => getWalletTransactions(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWalletTransactions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWalletTransactionsQueryResult = NonNullable<Awaited<ReturnType<typeof getWalletTransactions>>>
+export type GetWalletTransactionsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary Wallet transaction history
+ */
+
+export function useGetWalletTransactions<TData = Awaited<ReturnType<typeof getWalletTransactions>>, TError = ErrorType<UnauthorizedResponse>>(
+ params?: GetWalletTransactionsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWalletTransactions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWalletTransactionsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getDepositWalletUrl = () => {
+
+
+
+
+  return `/api/v1/wallets/deposit`
+}
+
+/**
+ * @summary Simulate a deposit
+ */
+export const depositWallet = async (adminWalletAdjustment: AdminWalletAdjustment, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getDepositWalletUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      adminWalletAdjustment,)
+  }
+);}
+
+
+
+
+export const getDepositWalletMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof depositWallet>>, TError,{data: BodyType<AdminWalletAdjustment>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof depositWallet>>, TError,{data: BodyType<AdminWalletAdjustment>}, TContext> => {
+
+const mutationKey = ['depositWallet'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof depositWallet>>, {data: BodyType<AdminWalletAdjustment>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  depositWallet(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DepositWalletMutationResult = NonNullable<Awaited<ReturnType<typeof depositWallet>>>
+    export type DepositWalletMutationBody = BodyType<AdminWalletAdjustment>
+    export type DepositWalletMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Simulate a deposit
+ */
+export const useDepositWallet = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof depositWallet>>, TError,{data: BodyType<AdminWalletAdjustment>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof depositWallet>>,
+        TError,
+        {data: BodyType<AdminWalletAdjustment>},
+        TContext
+      > => {
+      return useMutation(getDepositWalletMutationOptions(options));
+    }
+
+export const getWithdrawWalletUrl = () => {
+
+
+
+
+  return `/api/v1/wallets/withdraw`
+}
+
+/**
+ * @summary Simulate a withdrawal
+ */
+export const withdrawWallet = async (adminWalletAdjustment: AdminWalletAdjustment, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getWithdrawWalletUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      adminWalletAdjustment,)
+  }
+);}
+
+
+
+
+export const getWithdrawWalletMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawWallet>>, TError,{data: BodyType<AdminWalletAdjustment>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof withdrawWallet>>, TError,{data: BodyType<AdminWalletAdjustment>}, TContext> => {
+
+const mutationKey = ['withdrawWallet'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof withdrawWallet>>, {data: BodyType<AdminWalletAdjustment>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  withdrawWallet(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WithdrawWalletMutationResult = NonNullable<Awaited<ReturnType<typeof withdrawWallet>>>
+    export type WithdrawWalletMutationBody = BodyType<AdminWalletAdjustment>
+    export type WithdrawWalletMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Simulate a withdrawal
+ */
+export const useWithdrawWallet = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawWallet>>, TError,{data: BodyType<AdminWalletAdjustment>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof withdrawWallet>>,
+        TError,
+        {data: BodyType<AdminWalletAdjustment>},
+        TContext
+      > => {
+      return useMutation(getWithdrawWalletMutationOptions(options));
+    }
+
+export const getTransferWalletUrl = () => {
+
+
+
+
+  return `/api/v1/wallets/transfer`
+}
+
+/**
+ * @summary Transfer between wallet types
+ */
+export const transferWallet = async (adminWalletAdjustment: AdminWalletAdjustment, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getTransferWalletUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      adminWalletAdjustment,)
+  }
+);}
+
+
+
+
+export const getTransferWalletMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transferWallet>>, TError,{data: BodyType<AdminWalletAdjustment>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof transferWallet>>, TError,{data: BodyType<AdminWalletAdjustment>}, TContext> => {
+
+const mutationKey = ['transferWallet'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof transferWallet>>, {data: BodyType<AdminWalletAdjustment>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  transferWallet(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TransferWalletMutationResult = NonNullable<Awaited<ReturnType<typeof transferWallet>>>
+    export type TransferWalletMutationBody = BodyType<AdminWalletAdjustment>
+    export type TransferWalletMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Transfer between wallet types
+ */
+export const useTransferWallet = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transferWallet>>, TError,{data: BodyType<AdminWalletAdjustment>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof transferWallet>>,
+        TError,
+        {data: BodyType<AdminWalletAdjustment>},
+        TContext
+      > => {
+      return useMutation(getTransferWalletMutationOptions(options));
+    }
+
+export const getGetOrdersUrl = (params?: GetOrdersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/orders?${stringifiedParams}` : `/api/v1/orders`
+}
+
+/**
+ * @summary Get user orders
+ */
+export const getOrders = async (params?: GetOrdersParams, options?: RequestInit): Promise<Order[]> => {
+
+  return customFetch<Order[]>(getGetOrdersUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOrdersQueryKey = (params?: GetOrdersParams,) => {
+    return [
+    `/api/v1/orders`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetOrdersQueryOptions = <TData = Awaited<ReturnType<typeof getOrders>>, TError = ErrorType<UnauthorizedResponse>>(params?: GetOrdersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOrders>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOrdersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOrders>>> = ({ signal }) => getOrders(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOrders>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOrdersQueryResult = NonNullable<Awaited<ReturnType<typeof getOrders>>>
+export type GetOrdersQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary Get user orders
+ */
+
+export function useGetOrders<TData = Awaited<ReturnType<typeof getOrders>>, TError = ErrorType<UnauthorizedResponse>>(
+ params?: GetOrdersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOrders>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOrdersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getPlaceOrderUrl = () => {
+
+
+
+
+  return `/api/v1/orders`
+}
+
+/**
+ * @summary Place a new order
+ */
+export const placeOrder = async (placeOrderInput: PlaceOrderInput, options?: RequestInit): Promise<Order> => {
+
+  return customFetch<Order>(getPlaceOrderUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      placeOrderInput,)
+  }
+);}
+
+
+
+
+export const getPlaceOrderMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof placeOrder>>, TError,{data: BodyType<PlaceOrderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof placeOrder>>, TError,{data: BodyType<PlaceOrderInput>}, TContext> => {
+
+const mutationKey = ['placeOrder'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof placeOrder>>, {data: BodyType<PlaceOrderInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  placeOrder(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PlaceOrderMutationResult = NonNullable<Awaited<ReturnType<typeof placeOrder>>>
+    export type PlaceOrderMutationBody = BodyType<PlaceOrderInput>
+    export type PlaceOrderMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
+
+    /**
+ * @summary Place a new order
+ */
+export const usePlaceOrder = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof placeOrder>>, TError,{data: BodyType<PlaceOrderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof placeOrder>>,
+        TError,
+        {data: BodyType<PlaceOrderInput>},
+        TContext
+      > => {
+      return useMutation(getPlaceOrderMutationOptions(options));
+    }
+
+export const getGetOrderUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/orders/${id}`
+}
+
+/**
+ * @summary Get order by ID
+ */
+export const getOrder = async (id: string, options?: RequestInit): Promise<Order> => {
+
+  return customFetch<Order>(getGetOrderUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOrderQueryKey = (id: string,) => {
+    return [
+    `/api/v1/orders/${id}`
+    ] as const;
+    }
+
+
+export const getGetOrderQueryOptions = <TData = Awaited<ReturnType<typeof getOrder>>, TError = ErrorType<NotFoundResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOrder>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOrderQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOrder>>> = ({ signal }) => getOrder(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOrder>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOrderQueryResult = NonNullable<Awaited<ReturnType<typeof getOrder>>>
+export type GetOrderQueryError = ErrorType<NotFoundResponse>
+
+
+/**
+ * @summary Get order by ID
+ */
+
+export function useGetOrder<TData = Awaited<ReturnType<typeof getOrder>>, TError = ErrorType<NotFoundResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOrder>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOrderQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCancelOrderUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/orders/${id}`
+}
+
+/**
+ * @summary Cancel an open order
+ */
+export const cancelOrder = async (id: string, options?: RequestInit): Promise<Order> => {
+
+  return customFetch<Order>(getCancelOrderUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getCancelOrderMutationOptions = <TError = ErrorType<NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelOrder>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelOrder>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['cancelOrder'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelOrder>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  cancelOrder(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelOrderMutationResult = NonNullable<Awaited<ReturnType<typeof cancelOrder>>>
+
+    export type CancelOrderMutationError = ErrorType<NotFoundResponse>
+
+    /**
+ * @summary Cancel an open order
+ */
+export const useCancelOrder = <TError = ErrorType<NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelOrder>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof cancelOrder>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getCancelOrderMutationOptions(options));
+    }
+
+export const getGetOrderBookUrl = (symbol: string,
+    params?: GetOrderBookParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/orderbook/${symbol}?${stringifiedParams}` : `/api/v1/orderbook/${symbol}`
+}
+
+/**
+ * @summary Get order book for a symbol
+ */
+export const getOrderBook = async (symbol: string,
+    params?: GetOrderBookParams, options?: RequestInit): Promise<OrderBook> => {
+
+  return customFetch<OrderBook>(getGetOrderBookUrl(symbol,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOrderBookQueryKey = (symbol: string,
+    params?: GetOrderBookParams,) => {
+    return [
+    `/api/v1/orderbook/${symbol}`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetOrderBookQueryOptions = <TData = Awaited<ReturnType<typeof getOrderBook>>, TError = ErrorType<unknown>>(symbol: string,
+    params?: GetOrderBookParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOrderBook>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOrderBookQueryKey(symbol,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOrderBook>>> = ({ signal }) => getOrderBook(symbol,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(symbol), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOrderBook>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOrderBookQueryResult = NonNullable<Awaited<ReturnType<typeof getOrderBook>>>
+export type GetOrderBookQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get order book for a symbol
+ */
+
+export function useGetOrderBook<TData = Awaited<ReturnType<typeof getOrderBook>>, TError = ErrorType<unknown>>(
+ symbol: string,
+    params?: GetOrderBookParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOrderBook>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOrderBookQueryOptions(symbol,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetRecentTradesUrl = (symbol: string,
+    params?: GetRecentTradesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/trades/${symbol}?${stringifiedParams}` : `/api/v1/trades/${symbol}`
+}
+
+/**
+ * @summary Get recent trades for a symbol
+ */
+export const getRecentTrades = async (symbol: string,
+    params?: GetRecentTradesParams, options?: RequestInit): Promise<Trade[]> => {
+
+  return customFetch<Trade[]>(getGetRecentTradesUrl(symbol,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecentTradesQueryKey = (symbol: string,
+    params?: GetRecentTradesParams,) => {
+    return [
+    `/api/v1/trades/${symbol}`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetRecentTradesQueryOptions = <TData = Awaited<ReturnType<typeof getRecentTrades>>, TError = ErrorType<unknown>>(symbol: string,
+    params?: GetRecentTradesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecentTrades>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecentTradesQueryKey(symbol,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecentTrades>>> = ({ signal }) => getRecentTrades(symbol,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(symbol), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecentTrades>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRecentTradesQueryResult = NonNullable<Awaited<ReturnType<typeof getRecentTrades>>>
+export type GetRecentTradesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get recent trades for a symbol
+ */
+
+export function useGetRecentTrades<TData = Awaited<ReturnType<typeof getRecentTrades>>, TError = ErrorType<unknown>>(
+ symbol: string,
+    params?: GetRecentTradesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecentTrades>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRecentTradesQueryOptions(symbol,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetCoinsUrl = (params?: GetCoinsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/coins?${stringifiedParams}` : `/api/v1/coins`
+}
+
+/**
+ * @summary Get all supported coins
+ */
+export const getCoins = async (params?: GetCoinsParams, options?: RequestInit): Promise<Coin[]> => {
+
+  return customFetch<Coin[]>(getGetCoinsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCoinsQueryKey = (params?: GetCoinsParams,) => {
+    return [
+    `/api/v1/coins`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetCoinsQueryOptions = <TData = Awaited<ReturnType<typeof getCoins>>, TError = ErrorType<unknown>>(params?: GetCoinsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCoins>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCoinsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCoins>>> = ({ signal }) => getCoins(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoins>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCoinsQueryResult = NonNullable<Awaited<ReturnType<typeof getCoins>>>
+export type GetCoinsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get all supported coins
+ */
+
+export function useGetCoins<TData = Awaited<ReturnType<typeof getCoins>>, TError = ErrorType<unknown>>(
+ params?: GetCoinsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCoins>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCoinsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetTradingPairsUrl = (params?: GetTradingPairsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/trading-pairs?${stringifiedParams}` : `/api/v1/trading-pairs`
+}
+
+/**
+ * @summary Get all active trading pairs
+ */
+export const getTradingPairs = async (params?: GetTradingPairsParams, options?: RequestInit): Promise<TradingPair[]> => {
+
+  return customFetch<TradingPair[]>(getGetTradingPairsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTradingPairsQueryKey = (params?: GetTradingPairsParams,) => {
+    return [
+    `/api/v1/trading-pairs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetTradingPairsQueryOptions = <TData = Awaited<ReturnType<typeof getTradingPairs>>, TError = ErrorType<unknown>>(params?: GetTradingPairsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTradingPairs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTradingPairsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTradingPairs>>> = ({ signal }) => getTradingPairs(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTradingPairs>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetTradingPairsQueryResult = NonNullable<Awaited<ReturnType<typeof getTradingPairs>>>
+export type GetTradingPairsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get all active trading pairs
+ */
+
+export function useGetTradingPairs<TData = Awaited<ReturnType<typeof getTradingPairs>>, TError = ErrorType<unknown>>(
+ params?: GetTradingPairsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTradingPairs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetTradingPairsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetUsdtInrRateUrl = () => {
+
+
+
+
+  return `/api/v1/exchange-rate/usdt-inr`
+}
+
+/**
+ * @summary Get USDT to INR exchange rate
+ */
+export const getUsdtInrRate = async ( options?: RequestInit): Promise<GetUsdtInrRate200> => {
+
+  return customFetch<GetUsdtInrRate200>(getGetUsdtInrRateUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetUsdtInrRateQueryKey = () => {
+    return [
+    `/api/v1/exchange-rate/usdt-inr`
+    ] as const;
+    }
+
+
+export const getGetUsdtInrRateQueryOptions = <TData = Awaited<ReturnType<typeof getUsdtInrRate>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUsdtInrRate>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetUsdtInrRateQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUsdtInrRate>>> = ({ signal }) => getUsdtInrRate({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUsdtInrRate>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetUsdtInrRateQueryResult = NonNullable<Awaited<ReturnType<typeof getUsdtInrRate>>>
+export type GetUsdtInrRateQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get USDT to INR exchange rate
+ */
+
+export function useGetUsdtInrRate<TData = Awaited<ReturnType<typeof getUsdtInrRate>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUsdtInrRate>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetUsdtInrRateQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetOrderTradesUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/orders/${id}/trades`
+}
+
+/**
+ * @summary Get trades/fills for a specific order
+ */
+export const getOrderTrades = async (id: string, options?: RequestInit): Promise<Trade[]> => {
+
+  return customFetch<Trade[]>(getGetOrderTradesUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOrderTradesQueryKey = (id: string,) => {
+    return [
+    `/api/v1/orders/${id}/trades`
+    ] as const;
+    }
+
+
+export const getGetOrderTradesQueryOptions = <TData = Awaited<ReturnType<typeof getOrderTrades>>, TError = ErrorType<UnauthorizedResponse | NotFoundResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOrderTrades>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOrderTradesQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOrderTrades>>> = ({ signal }) => getOrderTrades(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOrderTrades>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOrderTradesQueryResult = NonNullable<Awaited<ReturnType<typeof getOrderTrades>>>
+export type GetOrderTradesQueryError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+
+/**
+ * @summary Get trades/fills for a specific order
+ */
+
+export function useGetOrderTrades<TData = Awaited<ReturnType<typeof getOrderTrades>>, TError = ErrorType<UnauthorizedResponse | NotFoundResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOrderTrades>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOrderTradesQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAdminGetOrdersUrl = (params?: AdminGetOrdersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/admin/orders?${stringifiedParams}` : `/api/v1/admin/orders`
+}
+
+/**
+ * @summary Get all platform orders (admin)
+ */
+export const adminGetOrders = async (params?: AdminGetOrdersParams, options?: RequestInit): Promise<AdminGetOrders200> => {
+
+  return customFetch<AdminGetOrders200>(getAdminGetOrdersUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminGetOrdersQueryKey = (params?: AdminGetOrdersParams,) => {
+    return [
+    `/api/v1/admin/orders`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getAdminGetOrdersQueryOptions = <TData = Awaited<ReturnType<typeof adminGetOrders>>, TError = ErrorType<UnauthorizedResponse>>(params?: AdminGetOrdersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetOrders>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminGetOrdersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminGetOrders>>> = ({ signal }) => adminGetOrders(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminGetOrders>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AdminGetOrdersQueryResult = NonNullable<Awaited<ReturnType<typeof adminGetOrders>>>
+export type AdminGetOrdersQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary Get all platform orders (admin)
+ */
+
+export function useAdminGetOrders<TData = Awaited<ReturnType<typeof adminGetOrders>>, TError = ErrorType<UnauthorizedResponse>>(
+ params?: AdminGetOrdersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetOrders>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAdminGetOrdersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAdminGetTradesUrl = (params?: AdminGetTradesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/admin/trades?${stringifiedParams}` : `/api/v1/admin/trades`
+}
+
+/**
+ * @summary Get all executed trades (admin)
+ */
+export const adminGetTrades = async (params?: AdminGetTradesParams, options?: RequestInit): Promise<AdminGetTrades200> => {
+
+  return customFetch<AdminGetTrades200>(getAdminGetTradesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminGetTradesQueryKey = (params?: AdminGetTradesParams,) => {
+    return [
+    `/api/v1/admin/trades`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getAdminGetTradesQueryOptions = <TData = Awaited<ReturnType<typeof adminGetTrades>>, TError = ErrorType<UnauthorizedResponse>>(params?: AdminGetTradesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetTrades>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminGetTradesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminGetTrades>>> = ({ signal }) => adminGetTrades(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminGetTrades>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AdminGetTradesQueryResult = NonNullable<Awaited<ReturnType<typeof adminGetTrades>>>
+export type AdminGetTradesQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary Get all executed trades (admin)
+ */
+
+export function useAdminGetTrades<TData = Awaited<ReturnType<typeof adminGetTrades>>, TError = ErrorType<UnauthorizedResponse>>(
+ params?: AdminGetTradesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetTrades>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAdminGetTradesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAdminGetWalletsUrl = (params?: AdminGetWalletsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/admin/wallets?${stringifiedParams}` : `/api/v1/admin/wallets`
+}
+
+/**
+ * @summary Get all user wallet balances (admin)
+ */
+export const adminGetWallets = async (params?: AdminGetWalletsParams, options?: RequestInit): Promise<WalletBalance[]> => {
+
+  return customFetch<WalletBalance[]>(getAdminGetWalletsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminGetWalletsQueryKey = (params?: AdminGetWalletsParams,) => {
+    return [
+    `/api/v1/admin/wallets`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getAdminGetWalletsQueryOptions = <TData = Awaited<ReturnType<typeof adminGetWallets>>, TError = ErrorType<UnauthorizedResponse>>(params?: AdminGetWalletsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetWallets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminGetWalletsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminGetWallets>>> = ({ signal }) => adminGetWallets(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminGetWallets>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AdminGetWalletsQueryResult = NonNullable<Awaited<ReturnType<typeof adminGetWallets>>>
+export type AdminGetWalletsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary Get all user wallet balances (admin)
+ */
+
+export function useAdminGetWallets<TData = Awaited<ReturnType<typeof adminGetWallets>>, TError = ErrorType<UnauthorizedResponse>>(
+ params?: AdminGetWalletsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetWallets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAdminGetWalletsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAdminCreditWalletUrl = () => {
+
+
+
+
+  return `/api/v1/admin/wallets/credit`
+}
+
+/**
+ * @summary Manually credit a user wallet (admin)
+ */
+export const adminCreditWallet = async (adminWalletAdjustment: AdminWalletAdjustment, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getAdminCreditWalletUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      adminWalletAdjustment,)
+  }
+);}
+
+
+
+
+export const getAdminCreditWalletMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreditWallet>>, TError,{data: BodyType<AdminWalletAdjustment>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminCreditWallet>>, TError,{data: BodyType<AdminWalletAdjustment>}, TContext> => {
+
+const mutationKey = ['adminCreditWallet'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreditWallet>>, {data: BodyType<AdminWalletAdjustment>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  adminCreditWallet(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminCreditWalletMutationResult = NonNullable<Awaited<ReturnType<typeof adminCreditWallet>>>
+    export type AdminCreditWalletMutationBody = BodyType<AdminWalletAdjustment>
+    export type AdminCreditWalletMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Manually credit a user wallet (admin)
+ */
+export const useAdminCreditWallet = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreditWallet>>, TError,{data: BodyType<AdminWalletAdjustment>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminCreditWallet>>,
+        TError,
+        {data: BodyType<AdminWalletAdjustment>},
+        TContext
+      > => {
+      return useMutation(getAdminCreditWalletMutationOptions(options));
+    }
+
+export const getAdminDebitWalletUrl = () => {
+
+
+
+
+  return `/api/v1/admin/wallets/debit`
+}
+
+/**
+ * @summary Manually debit a user wallet (admin)
+ */
+export const adminDebitWallet = async (adminWalletAdjustment: AdminWalletAdjustment, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getAdminDebitWalletUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      adminWalletAdjustment,)
+  }
+);}
+
+
+
+
+export const getAdminDebitWalletMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDebitWallet>>, TError,{data: BodyType<AdminWalletAdjustment>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminDebitWallet>>, TError,{data: BodyType<AdminWalletAdjustment>}, TContext> => {
+
+const mutationKey = ['adminDebitWallet'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminDebitWallet>>, {data: BodyType<AdminWalletAdjustment>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  adminDebitWallet(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminDebitWalletMutationResult = NonNullable<Awaited<ReturnType<typeof adminDebitWallet>>>
+    export type AdminDebitWalletMutationBody = BodyType<AdminWalletAdjustment>
+    export type AdminDebitWalletMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Manually debit a user wallet (admin)
+ */
+export const useAdminDebitWallet = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDebitWallet>>, TError,{data: BodyType<AdminWalletAdjustment>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminDebitWallet>>,
+        TError,
+        {data: BodyType<AdminWalletAdjustment>},
+        TContext
+      > => {
+      return useMutation(getAdminDebitWalletMutationOptions(options));
+    }
+
+export const getAdminDispatchNotificationUrl = () => {
+
+
+
+
+  return `/api/v1/admin/notifications`
+}
+
+/**
+ * @summary Dispatch notification to users (admin)
+ */
+export const adminDispatchNotification = async (notificationDispatch: NotificationDispatch, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getAdminDispatchNotificationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      notificationDispatch,)
+  }
+);}
+
+
+
+
+export const getAdminDispatchNotificationMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDispatchNotification>>, TError,{data: BodyType<NotificationDispatch>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminDispatchNotification>>, TError,{data: BodyType<NotificationDispatch>}, TContext> => {
+
+const mutationKey = ['adminDispatchNotification'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminDispatchNotification>>, {data: BodyType<NotificationDispatch>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  adminDispatchNotification(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminDispatchNotificationMutationResult = NonNullable<Awaited<ReturnType<typeof adminDispatchNotification>>>
+    export type AdminDispatchNotificationMutationBody = BodyType<NotificationDispatch>
+    export type AdminDispatchNotificationMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Dispatch notification to users (admin)
+ */
+export const useAdminDispatchNotification = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDispatchNotification>>, TError,{data: BodyType<NotificationDispatch>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminDispatchNotification>>,
+        TError,
+        {data: BodyType<NotificationDispatch>},
+        TContext
+      > => {
+      return useMutation(getAdminDispatchNotificationMutationOptions(options));
+    }
+
+export const getAdminGetQueuesUrl = () => {
+
+
+
+
+  return `/api/v1/admin/queues`
+}
+
+/**
+ * @summary Get all job queue stats (admin)
+ */
+export const adminGetQueues = async ( options?: RequestInit): Promise<QueueStats> => {
+
+  return customFetch<QueueStats>(getAdminGetQueuesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminGetQueuesQueryKey = () => {
+    return [
+    `/api/v1/admin/queues`
+    ] as const;
+    }
+
+
+export const getAdminGetQueuesQueryOptions = <TData = Awaited<ReturnType<typeof adminGetQueues>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetQueues>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminGetQueuesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminGetQueues>>> = ({ signal }) => adminGetQueues({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminGetQueues>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AdminGetQueuesQueryResult = NonNullable<Awaited<ReturnType<typeof adminGetQueues>>>
+export type AdminGetQueuesQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary Get all job queue stats (admin)
+ */
+
+export function useAdminGetQueues<TData = Awaited<ReturnType<typeof adminGetQueues>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetQueues>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAdminGetQueuesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAdminTestQueueUrl = () => {
+
+
+
+
+  return `/api/v1/admin/queues/test`
+}
+
+/**
+ * @summary Fire a test job into the queue (admin)
+ */
+export const adminTestQueue = async ( options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getAdminTestQueueUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getAdminTestQueueMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminTestQueue>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminTestQueue>>, TError,void, TContext> => {
+
+const mutationKey = ['adminTestQueue'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminTestQueue>>, void> = () => {
+
+
+          return  adminTestQueue(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminTestQueueMutationResult = NonNullable<Awaited<ReturnType<typeof adminTestQueue>>>
+
+    export type AdminTestQueueMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Fire a test job into the queue (admin)
+ */
+export const useAdminTestQueue = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminTestQueue>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminTestQueue>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getAdminTestQueueMutationOptions(options));
+    }
+
+export const getAdminGetQueueUrl = (name: string,) => {
+
+
+
+
+  return `/api/v1/admin/queues/${name}`
+}
+
+/**
+ * @summary Get detail for a specific queue (admin)
+ */
+export const adminGetQueue = async (name: string, options?: RequestInit): Promise<QueueDetail> => {
+
+  return customFetch<QueueDetail>(getAdminGetQueueUrl(name),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminGetQueueQueryKey = (name: string,) => {
+    return [
+    `/api/v1/admin/queues/${name}`
+    ] as const;
+    }
+
+
+export const getAdminGetQueueQueryOptions = <TData = Awaited<ReturnType<typeof adminGetQueue>>, TError = ErrorType<UnauthorizedResponse>>(name: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetQueue>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminGetQueueQueryKey(name);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminGetQueue>>> = ({ signal }) => adminGetQueue(name, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(name), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminGetQueue>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AdminGetQueueQueryResult = NonNullable<Awaited<ReturnType<typeof adminGetQueue>>>
+export type AdminGetQueueQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary Get detail for a specific queue (admin)
+ */
+
+export function useAdminGetQueue<TData = Awaited<ReturnType<typeof adminGetQueue>>, TError = ErrorType<UnauthorizedResponse>>(
+ name: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetQueue>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAdminGetQueueQueryOptions(name,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAdminRetryJobUrl = (name: string,
+    jobId: string,) => {
+
+
+
+
+  return `/api/v1/admin/queues/${name}/retry/${jobId}`
+}
+
+/**
+ * @summary Retry a failed job (admin)
+ */
+export const adminRetryJob = async (name: string,
+    jobId: string, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getAdminRetryJobUrl(name,jobId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getAdminRetryJobMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminRetryJob>>, TError,{name: string;jobId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminRetryJob>>, TError,{name: string;jobId: string}, TContext> => {
+
+const mutationKey = ['adminRetryJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminRetryJob>>, {name: string;jobId: string}> = (props) => {
+          const {name,jobId} = props ?? {};
+
+          return  adminRetryJob(name,jobId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminRetryJobMutationResult = NonNullable<Awaited<ReturnType<typeof adminRetryJob>>>
+
+    export type AdminRetryJobMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Retry a failed job (admin)
+ */
+export const useAdminRetryJob = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminRetryJob>>, TError,{name: string;jobId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminRetryJob>>,
+        TError,
+        {name: string;jobId: string},
+        TContext
+      > => {
+      return useMutation(getAdminRetryJobMutationOptions(options));
+    }
+
+export const getAdminCleanQueueUrl = (name: string,) => {
+
+
+
+
+  return `/api/v1/admin/queues/${name}/clean`
+}
+
+/**
+ * @summary Clean completed/failed jobs from a queue (admin)
+ */
+export const adminCleanQueue = async (name: string, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getAdminCleanQueueUrl(name),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getAdminCleanQueueMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCleanQueue>>, TError,{name: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminCleanQueue>>, TError,{name: string}, TContext> => {
+
+const mutationKey = ['adminCleanQueue'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCleanQueue>>, {name: string}> = (props) => {
+          const {name} = props ?? {};
+
+          return  adminCleanQueue(name,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminCleanQueueMutationResult = NonNullable<Awaited<ReturnType<typeof adminCleanQueue>>>
+
+    export type AdminCleanQueueMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Clean completed/failed jobs from a queue (admin)
+ */
+export const useAdminCleanQueue = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCleanQueue>>, TError,{name: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminCleanQueue>>,
+        TError,
+        {name: string},
+        TContext
+      > => {
+      return useMutation(getAdminCleanQueueMutationOptions(options));
+    }
+
+export const getGetUserSessionsUrl = () => {
+
+
+
+
+  return `/api/v1/user/sessions`
+}
+
+/**
+ * @summary Get active device sessions for current user
+ */
+export const getUserSessions = async ( options?: RequestInit): Promise<DeviceSession[]> => {
+
+  return customFetch<DeviceSession[]>(getGetUserSessionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetUserSessionsQueryKey = () => {
+    return [
+    `/api/v1/user/sessions`
+    ] as const;
+    }
+
+
+export const getGetUserSessionsQueryOptions = <TData = Awaited<ReturnType<typeof getUserSessions>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUserSessions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetUserSessionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUserSessions>>> = ({ signal }) => getUserSessions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserSessions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetUserSessionsQueryResult = NonNullable<Awaited<ReturnType<typeof getUserSessions>>>
+export type GetUserSessionsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary Get active device sessions for current user
+ */
+
+export function useGetUserSessions<TData = Awaited<ReturnType<typeof getUserSessions>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUserSessions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetUserSessionsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getRevokeSessionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/user/sessions/${id}`
+}
+
+/**
+ * @summary Revoke a device session
+ */
+export const revokeSession = async (id: string, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getRevokeSessionUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getRevokeSessionMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeSession>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeSession>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['revokeSession'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeSession>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  revokeSession(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeSessionMutationResult = NonNullable<Awaited<ReturnType<typeof revokeSession>>>
+
+    export type RevokeSessionMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Revoke a device session
+ */
+export const useRevokeSession = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeSession>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revokeSession>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getRevokeSessionMutationOptions(options));
+    }
+
+export const getGetLoginHistoryUrl = (params?: GetLoginHistoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/user/login-history?${stringifiedParams}` : `/api/v1/user/login-history`
+}
+
+/**
+ * @summary Get login history for current user
+ */
+export const getLoginHistory = async (params?: GetLoginHistoryParams, options?: RequestInit): Promise<LoginHistory[]> => {
+
+  return customFetch<LoginHistory[]>(getGetLoginHistoryUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLoginHistoryQueryKey = (params?: GetLoginHistoryParams,) => {
+    return [
+    `/api/v1/user/login-history`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetLoginHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getLoginHistory>>, TError = ErrorType<UnauthorizedResponse>>(params?: GetLoginHistoryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLoginHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLoginHistoryQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLoginHistory>>> = ({ signal }) => getLoginHistory(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLoginHistory>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLoginHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getLoginHistory>>>
+export type GetLoginHistoryQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary Get login history for current user
+ */
+
+export function useGetLoginHistory<TData = Awaited<ReturnType<typeof getLoginHistory>>, TError = ErrorType<UnauthorizedResponse>>(
+ params?: GetLoginHistoryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLoginHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLoginHistoryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetSupportTicketsUrl = () => {
+
+
+
+
+  return `/api/v1/support/tickets`
+}
+
+/**
+ * @summary Get support tickets for current user
+ */
+export const getSupportTickets = async ( options?: RequestInit): Promise<SupportTicket[]> => {
+
+  return customFetch<SupportTicket[]>(getGetSupportTicketsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSupportTicketsQueryKey = () => {
+    return [
+    `/api/v1/support/tickets`
+    ] as const;
+    }
+
+
+export const getGetSupportTicketsQueryOptions = <TData = Awaited<ReturnType<typeof getSupportTickets>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSupportTickets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSupportTicketsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSupportTickets>>> = ({ signal }) => getSupportTickets({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSupportTickets>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSupportTicketsQueryResult = NonNullable<Awaited<ReturnType<typeof getSupportTickets>>>
+export type GetSupportTicketsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary Get support tickets for current user
+ */
+
+export function useGetSupportTickets<TData = Awaited<ReturnType<typeof getSupportTickets>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSupportTickets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSupportTicketsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateSupportTicketUrl = () => {
+
+
+
+
+  return `/api/v1/support/tickets`
+}
+
+/**
+ * @summary Create a new support ticket
+ */
+export const createSupportTicket = async (supportTicketInput: SupportTicketInput, options?: RequestInit): Promise<SupportTicket> => {
+
+  return customFetch<SupportTicket>(getCreateSupportTicketUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      supportTicketInput,)
+  }
+);}
+
+
+
+
+export const getCreateSupportTicketMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSupportTicket>>, TError,{data: BodyType<SupportTicketInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createSupportTicket>>, TError,{data: BodyType<SupportTicketInput>}, TContext> => {
+
+const mutationKey = ['createSupportTicket'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createSupportTicket>>, {data: BodyType<SupportTicketInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createSupportTicket(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateSupportTicketMutationResult = NonNullable<Awaited<ReturnType<typeof createSupportTicket>>>
+    export type CreateSupportTicketMutationBody = BodyType<SupportTicketInput>
+    export type CreateSupportTicketMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Create a new support ticket
+ */
+export const useCreateSupportTicket = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSupportTicket>>, TError,{data: BodyType<SupportTicketInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createSupportTicket>>,
+        TError,
+        {data: BodyType<SupportTicketInput>},
+        TContext
+      > => {
+      return useMutation(getCreateSupportTicketMutationOptions(options));
+    }
+
+export const getGetSupportTicketUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/support/tickets/${id}`
+}
+
+/**
+ * @summary Get a support ticket with replies
+ */
+export const getSupportTicket = async (id: string, options?: RequestInit): Promise<SupportTicket> => {
+
+  return customFetch<SupportTicket>(getGetSupportTicketUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSupportTicketQueryKey = (id: string,) => {
+    return [
+    `/api/v1/support/tickets/${id}`
+    ] as const;
+    }
+
+
+export const getGetSupportTicketQueryOptions = <TData = Awaited<ReturnType<typeof getSupportTicket>>, TError = ErrorType<UnauthorizedResponse | NotFoundResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSupportTicket>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSupportTicketQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSupportTicket>>> = ({ signal }) => getSupportTicket(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSupportTicket>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSupportTicketQueryResult = NonNullable<Awaited<ReturnType<typeof getSupportTicket>>>
+export type GetSupportTicketQueryError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+
+/**
+ * @summary Get a support ticket with replies
+ */
+
+export function useGetSupportTicket<TData = Awaited<ReturnType<typeof getSupportTicket>>, TError = ErrorType<UnauthorizedResponse | NotFoundResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSupportTicket>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSupportTicketQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getReplyToTicketUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/support/tickets/${id}/reply`
+}
+
+/**
+ * @summary Reply to a support ticket
+ */
+export const replyToTicket = async (id: string,
+    replyToTicketBody: ReplyToTicketBody, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getReplyToTicketUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      replyToTicketBody,)
+  }
+);}
+
+
+
+
+export const getReplyToTicketMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof replyToTicket>>, TError,{id: string;data: BodyType<ReplyToTicketBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof replyToTicket>>, TError,{id: string;data: BodyType<ReplyToTicketBody>}, TContext> => {
+
+const mutationKey = ['replyToTicket'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof replyToTicket>>, {id: string;data: BodyType<ReplyToTicketBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  replyToTicket(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReplyToTicketMutationResult = NonNullable<Awaited<ReturnType<typeof replyToTicket>>>
+    export type ReplyToTicketMutationBody = BodyType<ReplyToTicketBody>
+    export type ReplyToTicketMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Reply to a support ticket
+ */
+export const useReplyToTicket = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof replyToTicket>>, TError,{id: string;data: BodyType<ReplyToTicketBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof replyToTicket>>,
+        TError,
+        {id: string;data: BodyType<ReplyToTicketBody>},
+        TContext
+      > => {
+      return useMutation(getReplyToTicketMutationOptions(options));
+    }
+
+export const getGetReferralsUrl = () => {
+
+
+
+
+  return `/api/v1/referrals`
+}
+
+/**
+ * @summary Get referral data for current user
+ */
+export const getReferrals = async ( options?: RequestInit): Promise<ReferralData> => {
+
+  return customFetch<ReferralData>(getGetReferralsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetReferralsQueryKey = () => {
+    return [
+    `/api/v1/referrals`
+    ] as const;
+    }
+
+
+export const getGetReferralsQueryOptions = <TData = Awaited<ReturnType<typeof getReferrals>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getReferrals>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReferralsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReferrals>>> = ({ signal }) => getReferrals({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReferrals>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetReferralsQueryResult = NonNullable<Awaited<ReturnType<typeof getReferrals>>>
+export type GetReferralsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary Get referral data for current user
+ */
+
+export function useGetReferrals<TData = Awaited<ReturnType<typeof getReferrals>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getReferrals>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetReferralsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAdminGetFeatureFlagsUrl = () => {
+
+
+
+
+  return `/api/v1/admin/feature-flags`
+}
+
+/**
+ * @summary Get all feature flags (admin)
+ */
+export const adminGetFeatureFlags = async ( options?: RequestInit): Promise<FeatureFlag[]> => {
+
+  return customFetch<FeatureFlag[]>(getAdminGetFeatureFlagsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminGetFeatureFlagsQueryKey = () => {
+    return [
+    `/api/v1/admin/feature-flags`
+    ] as const;
+    }
+
+
+export const getAdminGetFeatureFlagsQueryOptions = <TData = Awaited<ReturnType<typeof adminGetFeatureFlags>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetFeatureFlags>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminGetFeatureFlagsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminGetFeatureFlags>>> = ({ signal }) => adminGetFeatureFlags({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminGetFeatureFlags>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AdminGetFeatureFlagsQueryResult = NonNullable<Awaited<ReturnType<typeof adminGetFeatureFlags>>>
+export type AdminGetFeatureFlagsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary Get all feature flags (admin)
+ */
+
+export function useAdminGetFeatureFlags<TData = Awaited<ReturnType<typeof adminGetFeatureFlags>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetFeatureFlags>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAdminGetFeatureFlagsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAdminUpdateFeatureFlagUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/admin/feature-flags/${key}`
+}
+
+/**
+ * @summary Toggle or update a feature flag (admin)
+ */
+export const adminUpdateFeatureFlag = async (key: string,
+    adminUpdateFeatureFlagBody: AdminUpdateFeatureFlagBody, options?: RequestInit): Promise<FeatureFlag> => {
+
+  return customFetch<FeatureFlag>(getAdminUpdateFeatureFlagUrl(key),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      adminUpdateFeatureFlagBody,)
+  }
+);}
+
+
+
+
+export const getAdminUpdateFeatureFlagMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateFeatureFlag>>, TError,{key: string;data: BodyType<AdminUpdateFeatureFlagBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateFeatureFlag>>, TError,{key: string;data: BodyType<AdminUpdateFeatureFlagBody>}, TContext> => {
+
+const mutationKey = ['adminUpdateFeatureFlag'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateFeatureFlag>>, {key: string;data: BodyType<AdminUpdateFeatureFlagBody>}> = (props) => {
+          const {key,data} = props ?? {};
+
+          return  adminUpdateFeatureFlag(key,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminUpdateFeatureFlagMutationResult = NonNullable<Awaited<ReturnType<typeof adminUpdateFeatureFlag>>>
+    export type AdminUpdateFeatureFlagMutationBody = BodyType<AdminUpdateFeatureFlagBody>
+    export type AdminUpdateFeatureFlagMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+    /**
+ * @summary Toggle or update a feature flag (admin)
+ */
+export const useAdminUpdateFeatureFlag = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateFeatureFlag>>, TError,{key: string;data: BodyType<AdminUpdateFeatureFlagBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminUpdateFeatureFlag>>,
+        TError,
+        {key: string;data: BodyType<AdminUpdateFeatureFlagBody>},
+        TContext
+      > => {
+      return useMutation(getAdminUpdateFeatureFlagMutationOptions(options));
+    }
 

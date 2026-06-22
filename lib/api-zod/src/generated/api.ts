@@ -7,7 +7,6 @@
  */
 import * as zod from 'zod';
 
-
 /**
  * Returns server health status
  * @summary Health check
@@ -1010,3 +1009,776 @@ export const GetAnnouncementsResponseItem = zod.object({
 export const GetAnnouncementsResponse = zod.array(GetAnnouncementsResponseItem)
 
 
+/**
+ * @summary Get all user wallets grouped by type
+ */
+export const GetWalletsResponseItem = zod.object({
+  "id": zod.string(),
+  "userId": zod.string(),
+  "symbol": zod.string(),
+  "walletType": zod.enum(['spot', 'funding', 'earn']),
+  "available": zod.string(),
+  "locked": zod.string(),
+  "total": zod.string(),
+  "usdValue": zod.string().optional()
+})
+export const GetWalletsResponse = zod.array(GetWalletsResponseItem)
+
+
+/**
+ * @summary Portfolio overview summary
+ */
+export const GetWalletOverviewResponse = zod.object({
+  "totalUsd": zod.string(),
+  "spotUsd": zod.string(),
+  "fundingUsd": zod.string(),
+  "earnUsd": zod.string(),
+  "balances": zod.array(zod.object({
+  "id": zod.string(),
+  "userId": zod.string(),
+  "symbol": zod.string(),
+  "walletType": zod.enum(['spot', 'funding', 'earn']),
+  "available": zod.string(),
+  "locked": zod.string(),
+  "total": zod.string(),
+  "usdValue": zod.string().optional()
+}))
+})
+
+
+/**
+ * @summary Wallet transaction history
+ */
+export const getWalletTransactionsQueryLimitDefault = 50;
+export const getWalletTransactionsQueryOffsetDefault = 0;
+
+export const GetWalletTransactionsQueryParams = zod.object({
+  "limit": zod.coerce.number().default(getWalletTransactionsQueryLimitDefault),
+  "offset": zod.coerce.number().default(getWalletTransactionsQueryOffsetDefault),
+  "walletType": zod.coerce.string().optional(),
+  "symbol": zod.coerce.string().optional()
+})
+
+export const GetWalletTransactionsResponseItem = zod.object({
+  "id": zod.string(),
+  "userId": zod.string(),
+  "symbol": zod.string(),
+  "walletType": zod.string(),
+  "type": zod.enum(['deposit', 'withdrawal', 'transfer', 'trade_fee', 'admin_credit', 'admin_debit']),
+  "amount": zod.string(),
+  "fee": zod.string().optional(),
+  "status": zod.enum(['pending', 'completed', 'failed', 'cancelled']),
+  "txHash": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+export const GetWalletTransactionsResponse = zod.array(GetWalletTransactionsResponseItem)
+
+
+/**
+ * @summary Simulate a deposit
+ */
+export const depositWalletBodyWalletTypeDefault = `spot`;
+
+export const DepositWalletBody = zod.object({
+  "userId": zod.string(),
+  "coin": zod.string(),
+  "amount": zod.string(),
+  "walletType": zod.enum(['spot', 'funding', 'earn']).default(depositWalletBodyWalletTypeDefault),
+  "note": zod.string().optional()
+})
+
+export const DepositWalletResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Simulate a withdrawal
+ */
+export const withdrawWalletBodyWalletTypeDefault = `spot`;
+
+export const WithdrawWalletBody = zod.object({
+  "userId": zod.string(),
+  "coin": zod.string(),
+  "amount": zod.string(),
+  "walletType": zod.enum(['spot', 'funding', 'earn']).default(withdrawWalletBodyWalletTypeDefault),
+  "note": zod.string().optional()
+})
+
+export const WithdrawWalletResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Transfer between wallet types
+ */
+export const transferWalletBodyWalletTypeDefault = `spot`;
+
+export const TransferWalletBody = zod.object({
+  "userId": zod.string(),
+  "coin": zod.string(),
+  "amount": zod.string(),
+  "walletType": zod.enum(['spot', 'funding', 'earn']).default(transferWalletBodyWalletTypeDefault),
+  "note": zod.string().optional()
+})
+
+export const TransferWalletResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Get user orders
+ */
+export const getOrdersQueryLimitDefault = 50;
+export const getOrdersQueryOffsetDefault = 0;
+
+export const GetOrdersQueryParams = zod.object({
+  "symbol": zod.coerce.string().optional(),
+  "status": zod.enum(['open', 'filled', 'cancelled', 'partially_filled']).optional(),
+  "limit": zod.coerce.number().default(getOrdersQueryLimitDefault),
+  "offset": zod.coerce.number().default(getOrdersQueryOffsetDefault)
+})
+
+export const GetOrdersResponseItem = zod.object({
+  "id": zod.string(),
+  "clientOrderId": zod.string().nullish(),
+  "userId": zod.string(),
+  "symbol": zod.string(),
+  "side": zod.enum(['buy', 'sell']),
+  "type": zod.enum(['limit', 'market', 'stop_limit']),
+  "status": zod.enum(['pending', 'open', 'filled', 'cancelled', 'rejected']),
+  "quantity": zod.string(),
+  "price": zod.string().nullish(),
+  "stopPrice": zod.string().nullish(),
+  "filledQuantity": zod.string(),
+  "avgFillPrice": zod.string().nullish(),
+  "timeInForce": zod.enum(['GTC', 'IOC', 'FOK']),
+  "rejectReason": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "filledAt": zod.coerce.date().nullish(),
+  "cancelledAt": zod.coerce.date().nullish()
+})
+export const GetOrdersResponse = zod.array(GetOrdersResponseItem)
+
+
+/**
+ * @summary Place a new order
+ */
+export const PlaceOrderBody = zod.object({
+  "symbol": zod.string(),
+  "side": zod.enum(['buy', 'sell']),
+  "type": zod.enum(['limit', 'market', 'stop_limit']),
+  "quantity": zod.string(),
+  "price": zod.string().optional(),
+  "stopPrice": zod.string().optional(),
+  "timeInForce": zod.enum(['GTC', 'IOC', 'FOK']).optional(),
+  "clientOrderId": zod.string().optional()
+})
+
+
+/**
+ * @summary Get order by ID
+ */
+export const GetOrderParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetOrderResponse = zod.object({
+  "id": zod.string(),
+  "clientOrderId": zod.string().nullish(),
+  "userId": zod.string(),
+  "symbol": zod.string(),
+  "side": zod.enum(['buy', 'sell']),
+  "type": zod.enum(['limit', 'market', 'stop_limit']),
+  "status": zod.enum(['pending', 'open', 'filled', 'cancelled', 'rejected']),
+  "quantity": zod.string(),
+  "price": zod.string().nullish(),
+  "stopPrice": zod.string().nullish(),
+  "filledQuantity": zod.string(),
+  "avgFillPrice": zod.string().nullish(),
+  "timeInForce": zod.enum(['GTC', 'IOC', 'FOK']),
+  "rejectReason": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "filledAt": zod.coerce.date().nullish(),
+  "cancelledAt": zod.coerce.date().nullish()
+})
+
+
+/**
+ * @summary Cancel an open order
+ */
+export const CancelOrderParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const CancelOrderResponse = zod.object({
+  "id": zod.string(),
+  "clientOrderId": zod.string().nullish(),
+  "userId": zod.string(),
+  "symbol": zod.string(),
+  "side": zod.enum(['buy', 'sell']),
+  "type": zod.enum(['limit', 'market', 'stop_limit']),
+  "status": zod.enum(['pending', 'open', 'filled', 'cancelled', 'rejected']),
+  "quantity": zod.string(),
+  "price": zod.string().nullish(),
+  "stopPrice": zod.string().nullish(),
+  "filledQuantity": zod.string(),
+  "avgFillPrice": zod.string().nullish(),
+  "timeInForce": zod.enum(['GTC', 'IOC', 'FOK']),
+  "rejectReason": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "filledAt": zod.coerce.date().nullish(),
+  "cancelledAt": zod.coerce.date().nullish()
+})
+
+
+/**
+ * @summary Get order book for a symbol
+ */
+export const GetOrderBookParams = zod.object({
+  "symbol": zod.coerce.string()
+})
+
+export const getOrderBookQueryDepthDefault = 20;
+
+export const GetOrderBookQueryParams = zod.object({
+  "depth": zod.coerce.number().default(getOrderBookQueryDepthDefault)
+})
+
+export const GetOrderBookResponse = zod.object({
+  "symbol": zod.string(),
+  "bids": zod.array(zod.array(zod.string())),
+  "asks": zod.array(zod.array(zod.string())),
+  "timestamp": zod.number().optional()
+})
+
+
+/**
+ * @summary Get recent trades for a symbol
+ */
+export const GetRecentTradesParams = zod.object({
+  "symbol": zod.coerce.string()
+})
+
+export const getRecentTradesQueryLimitDefault = 50;
+
+export const GetRecentTradesQueryParams = zod.object({
+  "limit": zod.coerce.number().default(getRecentTradesQueryLimitDefault)
+})
+
+export const GetRecentTradesResponseItem = zod.object({
+  "id": zod.string(),
+  "symbol": zod.string(),
+  "side": zod.enum(['buy', 'sell']).optional(),
+  "buyOrderId": zod.string().optional(),
+  "sellOrderId": zod.string().optional(),
+  "buyUserId": zod.string().optional(),
+  "sellUserId": zod.string().optional(),
+  "takerUserId": zod.string().nullish(),
+  "makerUserId": zod.string().nullish(),
+  "price": zod.string(),
+  "quantity": zod.string(),
+  "total": zod.string().nullish(),
+  "fee": zod.string().optional(),
+  "feeCoin": zod.string().optional(),
+  "createdAt": zod.coerce.date()
+})
+export const GetRecentTradesResponse = zod.array(GetRecentTradesResponseItem)
+
+
+/**
+ * @summary Get all supported coins
+ */
+export const getCoinsQueryLimitDefault = 100;
+export const getCoinsQueryOffsetDefault = 0;
+
+export const GetCoinsQueryParams = zod.object({
+  "limit": zod.coerce.number().default(getCoinsQueryLimitDefault),
+  "offset": zod.coerce.number().default(getCoinsQueryOffsetDefault)
+})
+
+export const GetCoinsResponseItem = zod.object({
+  "id": zod.string(),
+  "symbol": zod.string(),
+  "name": zod.string(),
+  "logoUrl": zod.string().nullish(),
+  "rank": zod.number().optional(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.coerce.date().optional()
+})
+export const GetCoinsResponse = zod.array(GetCoinsResponseItem)
+
+
+/**
+ * @summary Get all active trading pairs
+ */
+export const getTradingPairsQueryLimitDefault = 200;
+
+export const GetTradingPairsQueryParams = zod.object({
+  "limit": zod.coerce.number().default(getTradingPairsQueryLimitDefault)
+})
+
+export const GetTradingPairsResponseItem = zod.object({
+  "id": zod.string(),
+  "baseSymbol": zod.string(),
+  "quoteSymbol": zod.string(),
+  "displayName": zod.string(),
+  "isActive": zod.boolean(),
+  "pricePrecision": zod.number(),
+  "quantityPrecision": zod.number(),
+  "createdAt": zod.coerce.date().optional()
+})
+export const GetTradingPairsResponse = zod.array(GetTradingPairsResponseItem)
+
+
+/**
+ * @summary Get USDT to INR exchange rate
+ */
+export const GetUsdtInrRateResponse = zod.object({
+  "rate": zod.number()
+})
+
+
+/**
+ * @summary Get trades/fills for a specific order
+ */
+export const GetOrderTradesParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetOrderTradesResponseItem = zod.object({
+  "id": zod.string(),
+  "symbol": zod.string(),
+  "side": zod.enum(['buy', 'sell']).optional(),
+  "buyOrderId": zod.string().optional(),
+  "sellOrderId": zod.string().optional(),
+  "buyUserId": zod.string().optional(),
+  "sellUserId": zod.string().optional(),
+  "takerUserId": zod.string().nullish(),
+  "makerUserId": zod.string().nullish(),
+  "price": zod.string(),
+  "quantity": zod.string(),
+  "total": zod.string().nullish(),
+  "fee": zod.string().optional(),
+  "feeCoin": zod.string().optional(),
+  "createdAt": zod.coerce.date()
+})
+export const GetOrderTradesResponse = zod.array(GetOrderTradesResponseItem)
+
+
+/**
+ * @summary Get all platform orders (admin)
+ */
+export const adminGetOrdersQueryLimitDefault = 50;
+export const adminGetOrdersQueryOffsetDefault = 0;
+
+export const AdminGetOrdersQueryParams = zod.object({
+  "symbol": zod.coerce.string().optional(),
+  "status": zod.coerce.string().optional(),
+  "userId": zod.coerce.string().optional(),
+  "limit": zod.coerce.number().default(adminGetOrdersQueryLimitDefault),
+  "offset": zod.coerce.number().default(adminGetOrdersQueryOffsetDefault)
+})
+
+export const AdminGetOrdersResponse = zod.object({
+  "orders": zod.array(zod.object({
+  "id": zod.string(),
+  "clientOrderId": zod.string().nullish(),
+  "userId": zod.string(),
+  "symbol": zod.string(),
+  "side": zod.enum(['buy', 'sell']),
+  "type": zod.enum(['limit', 'market', 'stop_limit']),
+  "status": zod.enum(['pending', 'open', 'filled', 'cancelled', 'rejected']),
+  "quantity": zod.string(),
+  "price": zod.string().nullish(),
+  "stopPrice": zod.string().nullish(),
+  "filledQuantity": zod.string(),
+  "avgFillPrice": zod.string().nullish(),
+  "timeInForce": zod.enum(['GTC', 'IOC', 'FOK']),
+  "rejectReason": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "filledAt": zod.coerce.date().nullish(),
+  "cancelledAt": zod.coerce.date().nullish()
+})),
+  "total": zod.number()
+})
+
+
+/**
+ * @summary Get all executed trades (admin)
+ */
+export const adminGetTradesQueryLimitDefault = 50;
+export const adminGetTradesQueryOffsetDefault = 0;
+
+export const AdminGetTradesQueryParams = zod.object({
+  "symbol": zod.coerce.string().optional(),
+  "userId": zod.coerce.string().optional(),
+  "side": zod.enum(['buy', 'sell']).optional(),
+  "limit": zod.coerce.number().default(adminGetTradesQueryLimitDefault),
+  "offset": zod.coerce.number().default(adminGetTradesQueryOffsetDefault)
+})
+
+export const AdminGetTradesResponse = zod.object({
+  "trades": zod.array(zod.object({
+  "id": zod.string(),
+  "symbol": zod.string(),
+  "side": zod.enum(['buy', 'sell']).optional(),
+  "buyOrderId": zod.string().optional(),
+  "sellOrderId": zod.string().optional(),
+  "buyUserId": zod.string().optional(),
+  "sellUserId": zod.string().optional(),
+  "takerUserId": zod.string().nullish(),
+  "makerUserId": zod.string().nullish(),
+  "price": zod.string(),
+  "quantity": zod.string(),
+  "total": zod.string().nullish(),
+  "fee": zod.string().optional(),
+  "feeCoin": zod.string().optional(),
+  "createdAt": zod.coerce.date()
+})),
+  "total": zod.number()
+})
+
+
+/**
+ * @summary Get all user wallet balances (admin)
+ */
+export const adminGetWalletsQueryLimitDefault = 50;
+
+export const AdminGetWalletsQueryParams = zod.object({
+  "userId": zod.coerce.string().optional(),
+  "symbol": zod.coerce.string().optional(),
+  "limit": zod.coerce.number().default(adminGetWalletsQueryLimitDefault)
+})
+
+export const AdminGetWalletsResponseItem = zod.object({
+  "id": zod.string(),
+  "userId": zod.string(),
+  "symbol": zod.string(),
+  "walletType": zod.enum(['spot', 'funding', 'earn']),
+  "available": zod.string(),
+  "locked": zod.string(),
+  "total": zod.string(),
+  "usdValue": zod.string().optional()
+})
+export const AdminGetWalletsResponse = zod.array(AdminGetWalletsResponseItem)
+
+
+/**
+ * @summary Manually credit a user wallet (admin)
+ */
+export const adminCreditWalletBodyWalletTypeDefault = `spot`;
+
+export const AdminCreditWalletBody = zod.object({
+  "userId": zod.string(),
+  "coin": zod.string(),
+  "amount": zod.string(),
+  "walletType": zod.enum(['spot', 'funding', 'earn']).default(adminCreditWalletBodyWalletTypeDefault),
+  "note": zod.string().optional()
+})
+
+export const AdminCreditWalletResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Manually debit a user wallet (admin)
+ */
+export const adminDebitWalletBodyWalletTypeDefault = `spot`;
+
+export const AdminDebitWalletBody = zod.object({
+  "userId": zod.string(),
+  "coin": zod.string(),
+  "amount": zod.string(),
+  "walletType": zod.enum(['spot', 'funding', 'earn']).default(adminDebitWalletBodyWalletTypeDefault),
+  "note": zod.string().optional()
+})
+
+export const AdminDebitWalletResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Dispatch notification to users (admin)
+ */
+export const AdminDispatchNotificationBody = zod.object({
+  "userId": zod.string().optional(),
+  "title": zod.string(),
+  "message": zod.string(),
+  "type": zod.enum(['info', 'warning', 'success', 'error']),
+  "targetRole": zod.enum(['all', 'user', 'admin']).optional()
+})
+
+export const AdminDispatchNotificationResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Get all job queue stats (admin)
+ */
+export const AdminGetQueuesResponse = zod.object({
+  "provider": zod.string(),
+  "queues": zod.array(zod.object({
+  "name": zod.string(),
+  "waiting": zod.number(),
+  "active": zod.number(),
+  "completed": zod.number(),
+  "failed": zod.number(),
+  "delayed": zod.number().optional()
+}))
+})
+
+
+/**
+ * @summary Fire a test job into the queue (admin)
+ */
+export const AdminTestQueueResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Get detail for a specific queue (admin)
+ */
+export const AdminGetQueueParams = zod.object({
+  "name": zod.coerce.string()
+})
+
+export const AdminGetQueueResponse = zod.object({
+  "name": zod.string(),
+  "stats": zod.object({
+  "waiting": zod.number(),
+  "active": zod.number(),
+  "completed": zod.number(),
+  "failed": zod.number()
+}),
+  "failedJobs": zod.array(zod.object({
+
+}).passthrough())
+})
+
+
+/**
+ * @summary Retry a failed job (admin)
+ */
+export const AdminRetryJobParams = zod.object({
+  "name": zod.coerce.string(),
+  "jobId": zod.coerce.string()
+})
+
+export const AdminRetryJobResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Clean completed/failed jobs from a queue (admin)
+ */
+export const AdminCleanQueueParams = zod.object({
+  "name": zod.coerce.string()
+})
+
+export const AdminCleanQueueResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Get active device sessions for current user
+ */
+export const GetUserSessionsResponseItem = zod.object({
+  "id": zod.string(),
+  "deviceName": zod.string().nullish(),
+  "browser": zod.string().nullish(),
+  "os": zod.string().nullish(),
+  "ipAddress": zod.string().nullish(),
+  "country": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "isActive": zod.boolean(),
+  "lastActiveAt": zod.coerce.date(),
+  "createdAt": zod.coerce.date()
+})
+export const GetUserSessionsResponse = zod.array(GetUserSessionsResponseItem)
+
+
+/**
+ * @summary Revoke a device session
+ */
+export const RevokeSessionParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const RevokeSessionResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Get login history for current user
+ */
+export const getLoginHistoryQueryLimitDefault = 20;
+
+export const GetLoginHistoryQueryParams = zod.object({
+  "limit": zod.coerce.number().default(getLoginHistoryQueryLimitDefault)
+})
+
+export const GetLoginHistoryResponseItem = zod.object({
+  "id": zod.string(),
+  "ipAddress": zod.string().nullish(),
+  "device": zod.string().nullish(),
+  "browser": zod.string().nullish(),
+  "os": zod.string().nullish(),
+  "country": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "success": zod.boolean(),
+  "failureReason": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+export const GetLoginHistoryResponse = zod.array(GetLoginHistoryResponseItem)
+
+
+/**
+ * @summary Get support tickets for current user
+ */
+export const GetSupportTicketsResponseItem = zod.object({
+  "id": zod.string(),
+  "ticketNumber": zod.string(),
+  "subject": zod.string(),
+  "message": zod.string(),
+  "category": zod.enum(['general', 'trading', 'wallet', 'security', 'kyc']),
+  "status": zod.enum(['open', 'pending', 'resolved', 'closed']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const GetSupportTicketsResponse = zod.array(GetSupportTicketsResponseItem)
+
+
+/**
+ * @summary Create a new support ticket
+ */
+export const CreateSupportTicketBody = zod.object({
+  "subject": zod.string(),
+  "message": zod.string(),
+  "category": zod.enum(['general', 'trading', 'wallet', 'security', 'kyc'])
+})
+
+
+/**
+ * @summary Get a support ticket with replies
+ */
+export const GetSupportTicketParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetSupportTicketResponse = zod.object({
+  "id": zod.string(),
+  "ticketNumber": zod.string(),
+  "subject": zod.string(),
+  "message": zod.string(),
+  "category": zod.enum(['general', 'trading', 'wallet', 'security', 'kyc']),
+  "status": zod.enum(['open', 'pending', 'resolved', 'closed']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Reply to a support ticket
+ */
+export const ReplyToTicketParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const ReplyToTicketBody = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Get referral data for current user
+ */
+export const GetReferralsResponse = zod.object({
+  "referralCode": zod.string(),
+  "totalReferred": zod.number(),
+  "totalEarned": zod.string(),
+  "pendingReward": zod.string(),
+  "paidReward": zod.string(),
+  "referrals": zod.array(zod.object({
+  "id": zod.string(),
+  "referredEmail": zod.string(),
+  "rewardAmount": zod.string(),
+  "rewardPaid": zod.boolean(),
+  "firstTradeAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Get all feature flags (admin)
+ */
+export const AdminGetFeatureFlagsResponseItem = zod.object({
+  "id": zod.string(),
+  "key": zod.string(),
+  "label": zod.string(),
+  "description": zod.string().nullish(),
+  "enabled": zod.boolean(),
+  "isCritical": zod.boolean(),
+  "metadata": zod.object({
+
+}).passthrough().nullish(),
+  "updatedBy": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const AdminGetFeatureFlagsResponse = zod.array(AdminGetFeatureFlagsResponseItem)
+
+
+/**
+ * @summary Toggle or update a feature flag (admin)
+ */
+export const AdminUpdateFeatureFlagParams = zod.object({
+  "key": zod.coerce.string()
+})
+
+export const AdminUpdateFeatureFlagBody = zod.object({
+  "enabled": zod.boolean().optional(),
+  "metadata": zod.object({
+
+}).passthrough().optional()
+})
+
+export const AdminUpdateFeatureFlagResponse = zod.object({
+  "id": zod.string(),
+  "key": zod.string(),
+  "label": zod.string(),
+  "description": zod.string().nullish(),
+  "enabled": zod.boolean(),
+  "isCritical": zod.boolean(),
+  "metadata": zod.object({
+
+}).passthrough().nullish(),
+  "updatedBy": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})

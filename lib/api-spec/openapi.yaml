@@ -983,7 +983,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/WalletsResponse"
+                type: array
+                items:
+                  $ref: "#/components/schemas/WalletBalance"
         "401":
           $ref: "#/components/responses/Unauthorized"
 
@@ -1036,7 +1038,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/WalletTransactionsResponse"
+                type: array
+                items:
+                  $ref: "#/components/schemas/WalletTransaction"
         "401":
           $ref: "#/components/responses/Unauthorized"
 
@@ -1052,14 +1056,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DepositInput"
+              $ref: "#/components/schemas/AdminWalletAdjustment"
       responses:
         "200":
           description: Deposit processed
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/WalletActionResponse"
+                $ref: "#/components/schemas/SuccessResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -1077,14 +1081,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/WithdrawInput"
+              $ref: "#/components/schemas/AdminWalletAdjustment"
       responses:
         "200":
           description: Withdrawal processed
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/WalletActionResponse"
+                $ref: "#/components/schemas/SuccessResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -1102,14 +1106,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TransferInput"
+              $ref: "#/components/schemas/AdminWalletAdjustment"
       responses:
         "200":
           description: Transfer processed
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/WalletActionResponse"
+                $ref: "#/components/schemas/SuccessResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -1149,7 +1153,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OrdersResponse"
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
         "401":
           $ref: "#/components/responses/Unauthorized"
     post:
@@ -1317,6 +1323,599 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/TradingPair"
+
+  /v1/exchange-rate/usdt-inr:
+    get:
+      operationId: getUsdtInrRate
+      tags: [coins]
+      summary: Get USDT to INR exchange rate
+      responses:
+        "200":
+          description: Exchange rate
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rate:
+                    type: number
+                required:
+                  - rate
+
+  /v1/orders/{id}/trades:
+    get:
+      operationId: getOrderTrades
+      tags: [orders]
+      summary: Get trades/fills for a specific order
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of trades for this order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Trade"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/admin/orders:
+    get:
+      operationId: adminGetOrders
+      tags: [admin]
+      summary: Get all platform orders (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: symbol
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+        - in: query
+          name: userId
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 50
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: All orders
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orders:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Order"
+                  total:
+                    type: integer
+                required:
+                  - orders
+                  - total
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/admin/trades:
+    get:
+      operationId: adminGetTrades
+      tags: [admin]
+      summary: Get all executed trades (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: symbol
+          schema:
+            type: string
+        - in: query
+          name: userId
+          schema:
+            type: string
+        - in: query
+          name: side
+          schema:
+            type: string
+            enum: [buy, sell]
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 50
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: All trades
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  trades:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Trade"
+                  total:
+                    type: integer
+                required:
+                  - trades
+                  - total
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/admin/wallets:
+    get:
+      operationId: adminGetWallets
+      tags: [admin]
+      summary: Get all user wallet balances (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: userId
+          schema:
+            type: string
+        - in: query
+          name: symbol
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: All wallet balances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WalletBalance"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/admin/wallets/credit:
+    post:
+      operationId: adminCreditWallet
+      tags: [admin]
+      summary: Manually credit a user wallet (admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminWalletAdjustment"
+      responses:
+        "200":
+          description: Credit applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/admin/wallets/debit:
+    post:
+      operationId: adminDebitWallet
+      tags: [admin]
+      summary: Manually debit a user wallet (admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminWalletAdjustment"
+      responses:
+        "200":
+          description: Debit applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/admin/notifications:
+    post:
+      operationId: adminDispatchNotification
+      tags: [admin]
+      summary: Dispatch notification to users (admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationDispatch"
+      responses:
+        "200":
+          description: Notification dispatched
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/admin/queues:
+    get:
+      operationId: adminGetQueues
+      tags: [admin]
+      summary: Get all job queue stats (admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Queue statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueStats"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/admin/queues/test:
+    post:
+      operationId: adminTestQueue
+      tags: [admin]
+      summary: Fire a test job into the queue (admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Test job enqueued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/admin/queues/{name}:
+    get:
+      operationId: adminGetQueue
+      tags: [admin]
+      summary: Get detail for a specific queue (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Queue detail with failed jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueDetail"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/admin/queues/{name}/retry/{jobId}:
+    post:
+      operationId: adminRetryJob
+      tags: [admin]
+      summary: Retry a failed job (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: jobId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Job retried
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/admin/queues/{name}/clean:
+    delete:
+      operationId: adminCleanQueue
+      tags: [admin]
+      summary: Clean completed/failed jobs from a queue (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Queue cleaned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/user/sessions:
+    get:
+      operationId: getUserSessions
+      tags: [user]
+      summary: Get active device sessions for current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Active sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DeviceSession"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/user/sessions/{id}:
+    delete:
+      operationId: revokeSession
+      tags: [user]
+      summary: Revoke a device session
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Session revoked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/user/login-history:
+    get:
+      operationId: getLoginHistory
+      tags: [user]
+      summary: Get login history for current user
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Login history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LoginHistory"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/support/tickets:
+    get:
+      operationId: getSupportTickets
+      tags: [support]
+      summary: Get support tickets for current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Ticket list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SupportTicket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createSupportTicket
+      tags: [support]
+      summary: Create a new support ticket
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupportTicketInput"
+      responses:
+        "201":
+          description: Ticket created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/support/tickets/{id}:
+    get:
+      operationId: getSupportTicket
+      tags: [support]
+      summary: Get a support ticket with replies
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Ticket detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/support/tickets/{id}/reply:
+    post:
+      operationId: replyToTicket
+      tags: [support]
+      summary: Reply to a support ticket
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message:
+                  type: string
+      responses:
+        "201":
+          description: Reply created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/referrals:
+    get:
+      operationId: getReferrals
+      tags: [referrals]
+      summary: Get referral data for current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Referral data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferralData"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/admin/feature-flags:
+    get:
+      operationId: adminGetFeatureFlags
+      tags: [admin]
+      summary: Get all feature flags (admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Feature flags list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FeatureFlag"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/admin/feature-flags/{key}:
+    patch:
+      operationId: adminUpdateFeatureFlag
+      tags: [admin]
+      summary: Toggle or update a feature flag (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                metadata:
+                  type: object
+      responses:
+        "200":
+          description: Feature flag updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeatureFlag"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
 components:
   securitySchemes:
@@ -2254,3 +2853,635 @@ components:
         expiresAt:
           type: string
           format: date-time
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+        clientOrderId:
+          type: ["string", "null"]
+        userId:
+          type: string
+        symbol:
+          type: string
+        side:
+          type: string
+          enum: [buy, sell]
+        type:
+          type: string
+          enum: [limit, market, stop_limit]
+        status:
+          type: string
+          enum: [pending, open, filled, cancelled, rejected]
+        quantity:
+          type: string
+        price:
+          type: ["string", "null"]
+        stopPrice:
+          type: ["string", "null"]
+        filledQuantity:
+          type: string
+        avgFillPrice:
+          type: ["string", "null"]
+        timeInForce:
+          type: string
+          enum: [GTC, IOC, FOK]
+        rejectReason:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        filledAt:
+          type: ["string", "null"]
+          format: date-time
+        cancelledAt:
+          type: ["string", "null"]
+          format: date-time
+      required:
+        - id
+        - userId
+        - symbol
+        - side
+        - type
+        - status
+        - quantity
+        - filledQuantity
+        - timeInForce
+        - createdAt
+        - updatedAt
+
+    PlaceOrderInput:
+      type: object
+      required:
+        - symbol
+        - side
+        - type
+        - quantity
+      properties:
+        symbol:
+          type: string
+        side:
+          type: string
+          enum: [buy, sell]
+        type:
+          type: string
+          enum: [limit, market, stop_limit]
+        quantity:
+          type: string
+        price:
+          type: string
+        stopPrice:
+          type: string
+        timeInForce:
+          type: string
+          enum: [GTC, IOC, FOK]
+        clientOrderId:
+          type: string
+
+    Trade:
+      type: object
+      properties:
+        id:
+          type: string
+        symbol:
+          type: string
+        side:
+          type: string
+          enum: [buy, sell]
+        buyOrderId:
+          type: string
+        sellOrderId:
+          type: string
+        buyUserId:
+          type: string
+        sellUserId:
+          type: string
+        takerUserId:
+          type: ["string", "null"]
+        makerUserId:
+          type: ["string", "null"]
+        price:
+          type: string
+        quantity:
+          type: string
+        total:
+          type: ["string", "null"]
+        fee:
+          type: string
+        feeCoin:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - symbol
+        - price
+        - quantity
+        - createdAt
+
+    OrderBook:
+      type: object
+      properties:
+        symbol:
+          type: string
+        bids:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+        asks:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+        timestamp:
+          type: integer
+      required:
+        - symbol
+        - bids
+        - asks
+
+    Coin:
+      type: object
+      properties:
+        id:
+          type: string
+        symbol:
+          type: string
+        name:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        rank:
+          type: integer
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - symbol
+        - name
+        - isActive
+
+    TradingPair:
+      type: object
+      properties:
+        id:
+          type: string
+        baseSymbol:
+          type: string
+        quoteSymbol:
+          type: string
+        displayName:
+          type: string
+        isActive:
+          type: boolean
+        pricePrecision:
+          type: integer
+        quantityPrecision:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - baseSymbol
+        - quoteSymbol
+        - displayName
+        - isActive
+        - pricePrecision
+        - quantityPrecision
+
+    Wallet:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        isActive:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - isActive
+
+    WalletBalance:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        symbol:
+          type: string
+        walletType:
+          type: string
+          enum: [spot, funding, earn]
+        available:
+          type: string
+        locked:
+          type: string
+        total:
+          type: string
+        usdValue:
+          type: string
+      required:
+        - id
+        - userId
+        - symbol
+        - walletType
+        - available
+        - locked
+        - total
+
+    WalletOverview:
+      type: object
+      properties:
+        totalUsd:
+          type: string
+        spotUsd:
+          type: string
+        fundingUsd:
+          type: string
+        earnUsd:
+          type: string
+        balances:
+          type: array
+          items:
+            $ref: "#/components/schemas/WalletBalance"
+      required:
+        - totalUsd
+        - spotUsd
+        - fundingUsd
+        - earnUsd
+        - balances
+
+    WalletTransaction:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        symbol:
+          type: string
+        walletType:
+          type: string
+        type:
+          type: string
+          enum: [deposit, withdrawal, transfer, trade_fee, admin_credit, admin_debit]
+        amount:
+          type: string
+        fee:
+          type: string
+        status:
+          type: string
+          enum: [pending, completed, failed, cancelled]
+        txHash:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - symbol
+        - walletType
+        - type
+        - amount
+        - status
+        - createdAt
+
+    AdminWalletAdjustment:
+      type: object
+      required:
+        - userId
+        - coin
+        - amount
+      properties:
+        userId:
+          type: string
+        coin:
+          type: string
+        amount:
+          type: string
+        walletType:
+          type: string
+          enum: [spot, funding, earn]
+          default: spot
+        note:
+          type: string
+
+    NotificationDispatch:
+      type: object
+      required:
+        - title
+        - message
+        - type
+      properties:
+        userId:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+          enum: [info, warning, success, error]
+        targetRole:
+          type: string
+          enum: [all, user, admin]
+
+    QueueStats:
+      type: object
+      properties:
+        provider:
+          type: string
+        queues:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              waiting:
+                type: integer
+              active:
+                type: integer
+              completed:
+                type: integer
+              failed:
+                type: integer
+              delayed:
+                type: integer
+            required:
+              - name
+              - waiting
+              - active
+              - completed
+              - failed
+      required:
+        - provider
+        - queues
+
+    QueueDetail:
+      type: object
+      properties:
+        name:
+          type: string
+        stats:
+          type: object
+          properties:
+            waiting:
+              type: integer
+            active:
+              type: integer
+            completed:
+              type: integer
+            failed:
+              type: integer
+          required:
+            - waiting
+            - active
+            - completed
+            - failed
+        failedJobs:
+          type: array
+          items:
+            type: object
+      required:
+        - name
+        - stats
+        - failedJobs
+
+    DeviceSession:
+      type: object
+      properties:
+        id:
+          type: string
+        deviceName:
+          type: ["string", "null"]
+        browser:
+          type: ["string", "null"]
+        os:
+          type: ["string", "null"]
+        ipAddress:
+          type: ["string", "null"]
+        country:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        lastActiveAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - isActive
+        - lastActiveAt
+        - createdAt
+
+    LoginHistory:
+      type: object
+      properties:
+        id:
+          type: string
+        ipAddress:
+          type: ["string", "null"]
+        device:
+          type: ["string", "null"]
+        browser:
+          type: ["string", "null"]
+        os:
+          type: ["string", "null"]
+        country:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+        success:
+          type: boolean
+        failureReason:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - success
+        - createdAt
+
+    SupportTicket:
+      type: object
+      properties:
+        id:
+          type: string
+        ticketNumber:
+          type: string
+        subject:
+          type: string
+        message:
+          type: string
+        category:
+          type: string
+          enum: [general, trading, wallet, security, kyc]
+        status:
+          type: string
+          enum: [open, pending, resolved, closed]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - ticketNumber
+        - subject
+        - message
+        - category
+        - status
+        - createdAt
+        - updatedAt
+
+    SupportTicketInput:
+      type: object
+      required:
+        - subject
+        - message
+        - category
+      properties:
+        subject:
+          type: string
+        message:
+          type: string
+        category:
+          type: string
+          enum: [general, trading, wallet, security, kyc]
+
+    ReferralData:
+      type: object
+      properties:
+        referralCode:
+          type: string
+        totalReferred:
+          type: integer
+        totalEarned:
+          type: string
+        pendingReward:
+          type: string
+        paidReward:
+          type: string
+        referrals:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              referredEmail:
+                type: string
+              rewardAmount:
+                type: string
+              rewardPaid:
+                type: boolean
+              firstTradeAt:
+                type: ["string", "null"]
+                format: date-time
+              createdAt:
+                type: string
+                format: date-time
+            required:
+              - id
+              - referredEmail
+              - rewardAmount
+              - rewardPaid
+              - createdAt
+      required:
+        - referralCode
+        - totalReferred
+        - totalEarned
+        - pendingReward
+        - paidReward
+        - referrals
+
+    FeatureFlag:
+      type: object
+      properties:
+        id:
+          type: string
+        key:
+          type: string
+        label:
+          type: string
+        description:
+          type: ["string", "null"]
+        enabled:
+          type: boolean
+        isCritical:
+          type: boolean
+        metadata:
+          type: ["object", "null"]
+        updatedBy:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - key
+        - label
+        - enabled
+        - isCritical
+        - createdAt
+        - updatedAt
+
+  responses:
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+    Unauthorized:
+      description: Authentication required or token expired
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+    BadRequest:
+      description: Validation error or bad request body
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+    Forbidden:
+      description: Insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"

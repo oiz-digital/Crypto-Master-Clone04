@@ -664,6 +664,460 @@ export interface AnnouncementUpdate {
   expiresAt?: string;
 }
 
+export type OrderSide = typeof OrderSide[keyof typeof OrderSide];
+
+
+export const OrderSide = {
+  buy: 'buy',
+  sell: 'sell',
+} as const;
+
+export type OrderType = typeof OrderType[keyof typeof OrderType];
+
+
+export const OrderType = {
+  limit: 'limit',
+  market: 'market',
+  stop_limit: 'stop_limit',
+} as const;
+
+export type OrderStatus = typeof OrderStatus[keyof typeof OrderStatus];
+
+
+export const OrderStatus = {
+  pending: 'pending',
+  open: 'open',
+  filled: 'filled',
+  cancelled: 'cancelled',
+  rejected: 'rejected',
+} as const;
+
+export type OrderTimeInForce = typeof OrderTimeInForce[keyof typeof OrderTimeInForce];
+
+
+export const OrderTimeInForce = {
+  GTC: 'GTC',
+  IOC: 'IOC',
+  FOK: 'FOK',
+} as const;
+
+export interface Order {
+  id: string;
+  /** @nullable */
+  clientOrderId?: string | null;
+  userId: string;
+  symbol: string;
+  side: OrderSide;
+  type: OrderType;
+  status: OrderStatus;
+  quantity: string;
+  /** @nullable */
+  price?: string | null;
+  /** @nullable */
+  stopPrice?: string | null;
+  filledQuantity: string;
+  /** @nullable */
+  avgFillPrice?: string | null;
+  timeInForce: OrderTimeInForce;
+  /** @nullable */
+  rejectReason?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /** @nullable */
+  filledAt?: string | null;
+  /** @nullable */
+  cancelledAt?: string | null;
+}
+
+export type PlaceOrderInputSide = typeof PlaceOrderInputSide[keyof typeof PlaceOrderInputSide];
+
+
+export const PlaceOrderInputSide = {
+  buy: 'buy',
+  sell: 'sell',
+} as const;
+
+export type PlaceOrderInputType = typeof PlaceOrderInputType[keyof typeof PlaceOrderInputType];
+
+
+export const PlaceOrderInputType = {
+  limit: 'limit',
+  market: 'market',
+  stop_limit: 'stop_limit',
+} as const;
+
+export type PlaceOrderInputTimeInForce = typeof PlaceOrderInputTimeInForce[keyof typeof PlaceOrderInputTimeInForce];
+
+
+export const PlaceOrderInputTimeInForce = {
+  GTC: 'GTC',
+  IOC: 'IOC',
+  FOK: 'FOK',
+} as const;
+
+export interface PlaceOrderInput {
+  symbol: string;
+  side: PlaceOrderInputSide;
+  type: PlaceOrderInputType;
+  quantity: string;
+  price?: string;
+  stopPrice?: string;
+  timeInForce?: PlaceOrderInputTimeInForce;
+  clientOrderId?: string;
+}
+
+export type TradeSide = typeof TradeSide[keyof typeof TradeSide];
+
+
+export const TradeSide = {
+  buy: 'buy',
+  sell: 'sell',
+} as const;
+
+export interface Trade {
+  id: string;
+  symbol: string;
+  side?: TradeSide;
+  buyOrderId?: string;
+  sellOrderId?: string;
+  buyUserId?: string;
+  sellUserId?: string;
+  /** @nullable */
+  takerUserId?: string | null;
+  /** @nullable */
+  makerUserId?: string | null;
+  price: string;
+  quantity: string;
+  /** @nullable */
+  total?: string | null;
+  fee?: string;
+  feeCoin?: string;
+  createdAt: string;
+}
+
+export interface OrderBook {
+  symbol: string;
+  bids: string[][];
+  asks: string[][];
+  timestamp?: number;
+}
+
+export interface Coin {
+  id: string;
+  symbol: string;
+  name: string;
+  /** @nullable */
+  logoUrl?: string | null;
+  rank?: number;
+  isActive: boolean;
+  createdAt?: string;
+}
+
+export interface TradingPair {
+  id: string;
+  baseSymbol: string;
+  quoteSymbol: string;
+  displayName: string;
+  isActive: boolean;
+  pricePrecision: number;
+  quantityPrecision: number;
+  createdAt?: string;
+}
+
+export interface Wallet {
+  id: string;
+  userId: string;
+  isActive: boolean;
+  updatedAt?: string;
+}
+
+export type WalletBalanceWalletType = typeof WalletBalanceWalletType[keyof typeof WalletBalanceWalletType];
+
+
+export const WalletBalanceWalletType = {
+  spot: 'spot',
+  funding: 'funding',
+  earn: 'earn',
+} as const;
+
+export interface WalletBalance {
+  id: string;
+  userId: string;
+  symbol: string;
+  walletType: WalletBalanceWalletType;
+  available: string;
+  locked: string;
+  total: string;
+  usdValue?: string;
+}
+
+export interface WalletOverview {
+  totalUsd: string;
+  spotUsd: string;
+  fundingUsd: string;
+  earnUsd: string;
+  balances: WalletBalance[];
+}
+
+export type WalletTransactionType = typeof WalletTransactionType[keyof typeof WalletTransactionType];
+
+
+export const WalletTransactionType = {
+  deposit: 'deposit',
+  withdrawal: 'withdrawal',
+  transfer: 'transfer',
+  trade_fee: 'trade_fee',
+  admin_credit: 'admin_credit',
+  admin_debit: 'admin_debit',
+} as const;
+
+export type WalletTransactionStatus = typeof WalletTransactionStatus[keyof typeof WalletTransactionStatus];
+
+
+export const WalletTransactionStatus = {
+  pending: 'pending',
+  completed: 'completed',
+  failed: 'failed',
+  cancelled: 'cancelled',
+} as const;
+
+export interface WalletTransaction {
+  id: string;
+  userId: string;
+  symbol: string;
+  walletType: string;
+  type: WalletTransactionType;
+  amount: string;
+  fee?: string;
+  status: WalletTransactionStatus;
+  /** @nullable */
+  txHash?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export type AdminWalletAdjustmentWalletType = typeof AdminWalletAdjustmentWalletType[keyof typeof AdminWalletAdjustmentWalletType];
+
+
+export const AdminWalletAdjustmentWalletType = {
+  spot: 'spot',
+  funding: 'funding',
+  earn: 'earn',
+} as const;
+
+export interface AdminWalletAdjustment {
+  userId: string;
+  coin: string;
+  amount: string;
+  walletType?: AdminWalletAdjustmentWalletType;
+  note?: string;
+}
+
+export type NotificationDispatchType = typeof NotificationDispatchType[keyof typeof NotificationDispatchType];
+
+
+export const NotificationDispatchType = {
+  info: 'info',
+  warning: 'warning',
+  success: 'success',
+  error: 'error',
+} as const;
+
+export type NotificationDispatchTargetRole = typeof NotificationDispatchTargetRole[keyof typeof NotificationDispatchTargetRole];
+
+
+export const NotificationDispatchTargetRole = {
+  all: 'all',
+  user: 'user',
+  admin: 'admin',
+} as const;
+
+export interface NotificationDispatch {
+  userId?: string;
+  title: string;
+  message: string;
+  type: NotificationDispatchType;
+  targetRole?: NotificationDispatchTargetRole;
+}
+
+export type QueueStatsQueuesItem = {
+  name: string;
+  waiting: number;
+  active: number;
+  completed: number;
+  failed: number;
+  delayed?: number;
+};
+
+export interface QueueStats {
+  provider: string;
+  queues: QueueStatsQueuesItem[];
+}
+
+export type QueueDetailStats = {
+  waiting: number;
+  active: number;
+  completed: number;
+  failed: number;
+};
+
+export type QueueDetailFailedJobsItem = { [key: string]: unknown };
+
+export interface QueueDetail {
+  name: string;
+  stats: QueueDetailStats;
+  failedJobs: QueueDetailFailedJobsItem[];
+}
+
+export interface DeviceSession {
+  id: string;
+  /** @nullable */
+  deviceName?: string | null;
+  /** @nullable */
+  browser?: string | null;
+  /** @nullable */
+  os?: string | null;
+  /** @nullable */
+  ipAddress?: string | null;
+  /** @nullable */
+  country?: string | null;
+  /** @nullable */
+  city?: string | null;
+  isActive: boolean;
+  lastActiveAt: string;
+  createdAt: string;
+}
+
+export interface LoginHistory {
+  id: string;
+  /** @nullable */
+  ipAddress?: string | null;
+  /** @nullable */
+  device?: string | null;
+  /** @nullable */
+  browser?: string | null;
+  /** @nullable */
+  os?: string | null;
+  /** @nullable */
+  country?: string | null;
+  /** @nullable */
+  city?: string | null;
+  success: boolean;
+  /** @nullable */
+  failureReason?: string | null;
+  createdAt: string;
+}
+
+export type SupportTicketCategory = typeof SupportTicketCategory[keyof typeof SupportTicketCategory];
+
+
+export const SupportTicketCategory = {
+  general: 'general',
+  trading: 'trading',
+  wallet: 'wallet',
+  security: 'security',
+  kyc: 'kyc',
+} as const;
+
+export type SupportTicketStatus = typeof SupportTicketStatus[keyof typeof SupportTicketStatus];
+
+
+export const SupportTicketStatus = {
+  open: 'open',
+  pending: 'pending',
+  resolved: 'resolved',
+  closed: 'closed',
+} as const;
+
+export interface SupportTicket {
+  id: string;
+  ticketNumber: string;
+  subject: string;
+  message: string;
+  category: SupportTicketCategory;
+  status: SupportTicketStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type SupportTicketInputCategory = typeof SupportTicketInputCategory[keyof typeof SupportTicketInputCategory];
+
+
+export const SupportTicketInputCategory = {
+  general: 'general',
+  trading: 'trading',
+  wallet: 'wallet',
+  security: 'security',
+  kyc: 'kyc',
+} as const;
+
+export interface SupportTicketInput {
+  subject: string;
+  message: string;
+  category: SupportTicketInputCategory;
+}
+
+export type ReferralDataReferralsItem = {
+  id: string;
+  referredEmail: string;
+  rewardAmount: string;
+  rewardPaid: boolean;
+  /** @nullable */
+  firstTradeAt?: string | null;
+  createdAt: string;
+};
+
+export interface ReferralData {
+  referralCode: string;
+  totalReferred: number;
+  totalEarned: string;
+  pendingReward: string;
+  paidReward: string;
+  referrals: ReferralDataReferralsItem[];
+}
+
+/**
+ * @nullable
+ */
+export type FeatureFlagMetadata = { [key: string]: unknown } | null;
+
+export interface FeatureFlag {
+  id: string;
+  key: string;
+  label: string;
+  /** @nullable */
+  description?: string | null;
+  enabled: boolean;
+  isCritical: boolean;
+  /** @nullable */
+  metadata?: FeatureFlagMetadata;
+  /** @nullable */
+  updatedBy?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Resource not found
+ */
+export type NotFoundResponse = ErrorResponse;
+
+/**
+ * Authentication required or token expired
+ */
+export type UnauthorizedResponse = ErrorResponse;
+
+/**
+ * Validation error or bad request body
+ */
+export type BadRequestResponse = ErrorResponse;
+
+/**
+ * Insufficient permissions
+ */
+export type ForbiddenResponse = ErrorResponse;
+
 export type GetMarketTickersParams = {
 limit?: number;
 };
@@ -692,5 +1146,105 @@ export type AdminGetLogsParams = {
 limit?: number;
 offset?: number;
 level?: string;
+};
+
+export type GetWalletTransactionsParams = {
+limit?: number;
+offset?: number;
+walletType?: string;
+symbol?: string;
+};
+
+export type GetOrdersParams = {
+symbol?: string;
+status?: GetOrdersStatus;
+limit?: number;
+offset?: number;
+};
+
+export type GetOrdersStatus = typeof GetOrdersStatus[keyof typeof GetOrdersStatus];
+
+
+export const GetOrdersStatus = {
+  open: 'open',
+  filled: 'filled',
+  cancelled: 'cancelled',
+  partially_filled: 'partially_filled',
+} as const;
+
+export type GetOrderBookParams = {
+depth?: number;
+};
+
+export type GetRecentTradesParams = {
+limit?: number;
+};
+
+export type GetCoinsParams = {
+limit?: number;
+offset?: number;
+};
+
+export type GetTradingPairsParams = {
+limit?: number;
+};
+
+export type GetUsdtInrRate200 = {
+  rate: number;
+};
+
+export type AdminGetOrdersParams = {
+symbol?: string;
+status?: string;
+userId?: string;
+limit?: number;
+offset?: number;
+};
+
+export type AdminGetOrders200 = {
+  orders: Order[];
+  total: number;
+};
+
+export type AdminGetTradesParams = {
+symbol?: string;
+userId?: string;
+side?: AdminGetTradesSide;
+limit?: number;
+offset?: number;
+};
+
+export type AdminGetTradesSide = typeof AdminGetTradesSide[keyof typeof AdminGetTradesSide];
+
+
+export const AdminGetTradesSide = {
+  buy: 'buy',
+  sell: 'sell',
+} as const;
+
+export type AdminGetTrades200 = {
+  trades: Trade[];
+  total: number;
+};
+
+export type AdminGetWalletsParams = {
+userId?: string;
+symbol?: string;
+limit?: number;
+};
+
+export type GetLoginHistoryParams = {
+limit?: number;
+};
+
+export type ReplyToTicketBody = {
+  message: string;
+};
+
+export type AdminUpdateFeatureFlagBodyMetadata = { [key: string]: unknown };
+
+export type AdminUpdateFeatureFlagBody = {
+  enabled?: boolean;
+  metadata?: AdminUpdateFeatureFlagBodyMetadata;
 };
 

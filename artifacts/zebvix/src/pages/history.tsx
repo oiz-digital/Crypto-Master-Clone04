@@ -8,15 +8,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
-import { ArrowUpDown, Filter, Download, RefreshCw, TrendingUp, TrendingDown } from "lucide-react";
+import { ArrowUpDown, Download, TrendingUp, TrendingDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useGetOrders, useGetWalletTransactions } from "@workspace/api-client-react";
 
 function fmtDate(d: string) {
   return new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-function fmtNum(n: string | number, dp = 4) {
-  return parseFloat(String(n)).toFixed(dp);
+function fmtNum(n: string | number | null | undefined, dp = 4) {
+  return parseFloat(String(n ?? 0)).toFixed(dp);
 }
 
 function OrderStatusBadge({ status }: { status: string }) {
@@ -33,21 +34,29 @@ function OrderStatusBadge({ status }: { status: string }) {
   );
 }
 
-function OrdersTab() {
-  const [pairFilter, setPairFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const orders: any[] = [];
-  const isLoading = false;
+function TxStatusBadge({ status }: { status: string }) {
+  const styles: Record<string, string> = {
+    completed: "text-emerald-400 bg-emerald-400/10",
+    pending: "text-yellow-400 bg-yellow-400/10",
+    failed: "text-red-400 bg-red-400/10",
+  };
+  return (
+    <Badge variant="secondary" className={cn("text-[10px] capitalize", styles[status] ?? "")}>
+      {status}
+    </Badge>
+  );
+}
 
-  const filtered = (orders ?? []).filter((o: any) => {
-    if (pairFilter !== "all" && !o.symbol?.includes(pairFilter)) return false;
-    if (statusFilter !== "all" && o.status !== statusFilter) return false;
-    return true;
-  });
+function OrdersTab() {
+  const [statusFilter, setStatusFilter] = useState("all");
+  const { data: orders, isLoading } = useGetOrders(
+    statusFilter !== "all" ? { status: statusFilter as any } : {}
+  );
+
+  const list = orders ?? [];
 
   return (
     <div className="space-y-3">
-      {/* Filters */}
       <div className="flex flex-wrap gap-2">
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-36 h-8 text-xs">
@@ -60,24 +69,13 @@ function OrdersTab() {
             <SelectItem value="cancelled">Cancelled</SelectItem>
           </SelectContent>
         </Select>
-        <Select value={pairFilter} onValueChange={setPairFilter}>
-          <SelectTrigger className="w-36 h-8 text-xs">
-            <SelectValue placeholder="Pair" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All pairs</SelectItem>
-            <SelectItem value="BTC">BTC/USDT</SelectItem>
-            <SelectItem value="ETH">ETH/USDT</SelectItem>
-            <SelectItem value="BNB">BNB/USDT</SelectItem>
-          </SelectContent>
-        </Select>
       </div>
 
       {isLoading ? (
         <div className="space-y-2">
           {Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-12 rounded" />)}
         </div>
-      ) : filtered.length === 0 ? (
+      ) : list.length === 0 ? (
         <div className="text-center py-16 text-muted-foreground">
           <ArrowUpDown size={32} className="mx-auto mb-3 opacity-30" />
           <div className="text-sm">No orders found</div>
@@ -104,7 +102,7 @@ function OrdersTab() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map((o: any) => (
+              {list.map((o) => (
                 <TableRow key={o.id} className="text-xs">
                   <TableCell className="font-mono font-medium">{o.symbol}</TableCell>
                   <TableCell className="capitalize">{o.type}</TableCell>
@@ -128,64 +126,9 @@ function OrdersTab() {
   );
 }
 
-function TradesTab() {
-  const txs: any[] = [];
-  const isLoading = false;
-
-  const trades = txs.filter((t: any) => t.type === "trade");
-
-  return (
-    <div>
-      {isLoading ? (
-        <div className="space-y-2">
-          {Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-12 rounded" />)}
-        </div>
-      ) : trades.length === 0 ? (
-        <div className="text-center py-16 text-muted-foreground">
-          <TrendingUp size={32} className="mx-auto mb-3 opacity-30" />
-          <div className="text-sm">No trade history</div>
-          <div className="text-xs mt-1">Completed trades will appear here.</div>
-          <Link href="/trade/BTCUSDT">
-            <Button variant="outline" size="sm" className="mt-4 gap-1 text-xs">Start trading</Button>
-          </Link>
-        </div>
-      ) : (
-        <div className="border border-border rounded-xl overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow className="text-[11px]">
-                <TableHead>Type</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-                <TableHead className="text-right">Balance After</TableHead>
-                <TableHead>Note</TableHead>
-                <TableHead className="text-right">Date</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {trades.map((t: any) => (
-                <TableRow key={t.id} className="text-xs">
-                  <TableCell className="capitalize font-medium">{t.type}</TableCell>
-                  <TableCell className={cn("text-right font-mono font-semibold", parseFloat(t.amount) >= 0 ? "text-emerald-400" : "text-red-400")}>
-                    {parseFloat(t.amount) >= 0 ? "+" : ""}{fmtNum(t.amount)}
-                  </TableCell>
-                  <TableCell className="text-right font-mono text-muted-foreground">{fmtNum(t.balanceAfter ?? 0)}</TableCell>
-                  <TableCell className="text-muted-foreground">{t.note ?? "—"}</TableCell>
-                  <TableCell className="text-right text-muted-foreground">{fmtDate(t.createdAt)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-    </div>
-  );
-}
-
 function TransactionsTab() {
-  const txs2: any[] = [];
-  const isLoading = false;
-
-  const txList = txs2.filter((t: any) => ["deposit", "withdrawal", "transfer"].includes(t.type));
+  const { data: txs, isLoading } = useGetWalletTransactions({ limit: 100 });
+  const list = txs ?? [];
 
   return (
     <div>
@@ -193,7 +136,7 @@ function TransactionsTab() {
         <div className="space-y-2">
           {Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-12 rounded" />)}
         </div>
-      ) : txList.length === 0 ? (
+      ) : list.length === 0 ? (
         <div className="text-center py-16 text-muted-foreground">
           <ArrowUpDown size={32} className="mx-auto mb-3 opacity-30" />
           <div className="text-sm">No transaction history</div>
@@ -212,24 +155,22 @@ function TransactionsTab() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {txList.map((t: any) => (
+              {list.map((t) => (
                 <TableRow key={t.id} className="text-xs">
                   <TableCell>
                     <div className="flex items-center gap-1.5">
-                      {t.type === "deposit" || parseFloat(t.amount) > 0
+                      {t.type === "deposit" || parseFloat(String(t.amount)) > 0
                         ? <TrendingUp size={12} className="text-emerald-400" />
                         : <TrendingDown size={12} className="text-red-400" />}
                       <span className="capitalize">{t.type}</span>
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono font-medium">{t.coin ?? "—"}</TableCell>
+                  <TableCell className="font-mono font-medium">{t.symbol ?? "—"}</TableCell>
                   <TableCell className={cn("text-right font-mono font-semibold",
-                    parseFloat(t.amount) >= 0 ? "text-emerald-400" : "text-red-400")}>
-                    {parseFloat(t.amount) >= 0 ? "+" : ""}{fmtNum(t.amount)}
+                    parseFloat(String(t.amount)) >= 0 ? "text-emerald-400" : "text-red-400")}>
+                    {parseFloat(String(t.amount)) >= 0 ? "+" : ""}{fmtNum(t.amount)}
                   </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className="text-[10px] text-emerald-400 bg-emerald-400/10">Completed</Badge>
-                  </TableCell>
+                  <TableCell><TxStatusBadge status={t.status} /></TableCell>
                   <TableCell className="text-right text-muted-foreground">{fmtDate(t.createdAt)}</TableCell>
                 </TableRow>
               ))}
@@ -258,11 +199,9 @@ export default function HistoryPage() {
         <Tabs defaultValue="orders">
           <TabsList className="mb-4">
             <TabsTrigger value="orders" className="text-xs">Order History</TabsTrigger>
-            <TabsTrigger value="trades" className="text-xs">Trade History</TabsTrigger>
             <TabsTrigger value="transactions" className="text-xs">Transactions</TabsTrigger>
           </TabsList>
           <TabsContent value="orders"><OrdersTab /></TabsContent>
-          <TabsContent value="trades"><TradesTab /></TabsContent>
           <TabsContent value="transactions"><TransactionsTab /></TabsContent>
         </Tabs>
       </div>

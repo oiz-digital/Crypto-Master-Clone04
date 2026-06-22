@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Search, RefreshCw, Download, ArrowUpDown, TrendingUp, TrendingDown, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAdminGetOrders } from "@workspace/api-client-react";
 
 function fmtDate(d: string) {
   return new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -29,25 +30,27 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default function AdminOrdersPage() {
-  const orders: any[] = [];
-  const isLoading = false;
-  function refetch() {}
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [sideFilter, setSideFilter] = useState("all");
 
-  const filtered = (orders ?? []).filter((o: any) => {
+  const { data: orders, isLoading, refetch } = useAdminGetOrders(
+    statusFilter !== "all" ? { status: statusFilter as any } : {}
+  );
+
+  const list = orders?.orders ?? [];
+
+  const filtered = list.filter((o) => {
     if (search && !o.symbol?.toLowerCase().includes(search.toLowerCase()) && !o.userId?.toLowerCase().includes(search.toLowerCase())) return false;
-    if (statusFilter !== "all" && o.status !== statusFilter) return false;
     if (sideFilter !== "all" && o.side !== sideFilter) return false;
     return true;
   });
 
   const stats = {
-    total: orders?.length ?? 0,
-    open: (orders ?? []).filter((o: any) => o.status === "open").length,
-    filled: (orders ?? []).filter((o: any) => o.status === "filled").length,
-    cancelled: (orders ?? []).filter((o: any) => o.status === "cancelled").length,
+    total: orders?.total ?? 0,
+    open: list.filter((o) => o.status === "open").length,
+    filled: list.filter((o) => o.status === "filled").length,
+    cancelled: list.filter((o) => o.status === "cancelled").length,
   };
 
   return (
@@ -68,7 +71,6 @@ export default function AdminOrdersPage() {
           </div>
         </div>
 
-        {/* Stats */}
         <div className="grid grid-cols-4 gap-3 mb-5">
           {[
             { label: "Total Orders", value: stats.total, icon: ArrowUpDown },
@@ -86,7 +88,6 @@ export default function AdminOrdersPage() {
           ))}
         </div>
 
-        {/* Filters */}
         <div className="flex gap-2 mb-4">
           <div className="relative flex-1 max-w-xs">
             <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -112,7 +113,6 @@ export default function AdminOrdersPage() {
           </Select>
         </div>
 
-        {/* Table */}
         <div className="border border-border rounded-xl overflow-hidden">
           <Table>
             <TableHeader>
@@ -142,7 +142,7 @@ export default function AdminOrdersPage() {
                     </TableCell>
                   </TableRow>
                 )
-                : filtered.map((o: any) => (
+                : filtered.map((o) => (
                   <TableRow key={o.id} className="text-xs">
                     <TableCell className="font-mono text-[10px] text-muted-foreground">{o.id.slice(0, 8)}…</TableCell>
                     <TableCell className="font-mono text-[10px] text-muted-foreground">{(o.userId ?? "—").slice(0, 8)}…</TableCell>
@@ -153,9 +153,9 @@ export default function AdminOrdersPage() {
                         {o.side}
                       </span>
                     </TableCell>
-                    <TableCell className="text-right font-mono">{parseFloat(o.price).toFixed(4)}</TableCell>
-                    <TableCell className="text-right font-mono">{parseFloat(o.quantity).toFixed(6)}</TableCell>
-                    <TableCell className="text-right font-mono text-muted-foreground">{parseFloat(o.filledQuantity ?? 0).toFixed(6)}</TableCell>
+                    <TableCell className="text-right font-mono">{parseFloat(String(o.price)).toFixed(4)}</TableCell>
+                    <TableCell className="text-right font-mono">{parseFloat(String(o.quantity)).toFixed(6)}</TableCell>
+                    <TableCell className="text-right font-mono text-muted-foreground">{parseFloat(String(o.filledQuantity ?? 0)).toFixed(6)}</TableCell>
                     <TableCell><StatusBadge status={o.status} /></TableCell>
                     <TableCell className="text-right text-muted-foreground">{fmtDate(o.createdAt)}</TableCell>
                   </TableRow>
